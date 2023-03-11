@@ -27,7 +27,6 @@ jobs:
 
     env:
       COVERAGE: false
-      SUPPRESS_JASMINE_DEPRECATION: true
 
     steps:
       - uses: actions/checkout@v5

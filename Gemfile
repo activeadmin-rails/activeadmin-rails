@@ -41,12 +41,12 @@ end
 group :test do
   gem 'cuprite'
   gem 'capybara'
+  gem 'webrick' # Capybara server for the cucumber features
   gem 'simplecov', require: false # Test coverage generator. Go to /coverage/ after running tests
   gem 'codecov', require: false # Test coverage website. Go to https://codecov.io
   gem 'cucumber-rails', require: false
   gem 'cucumber', '< 10'
   gem 'database_cleaner'
-  gem 'jasmine'
   gem 'launchy'
   gem 'rspec-rails'
   gem 'i18n-spec'
