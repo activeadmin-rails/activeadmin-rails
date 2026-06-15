@@ -74,7 +74,11 @@ ActiveAdmin.after_load do |app|
         def destroy
           destroy! do |success, failure|
             success.html do
-              redirect_back fallback_location: active_admin_root
+              if params[:return_to] == 'back'
+                redirect_back fallback_location: active_admin_root
+              else
+                redirect_to action: :index
+              end
             end
             failure.html do
               redirect_back fallback_location: active_admin_root

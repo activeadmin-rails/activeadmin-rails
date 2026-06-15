@@ -176,3 +176,24 @@ Feature: Commenting
     Then I should see 20 comments
     And I should see comments 51 to 70 of 70
     And I should not see the pagination "Next" link
+
+  Scenario: Deleting a comment from its own show page redirects to the comments index
+    Given a show configuration of:
+      """
+        ActiveAdmin.register Post
+      """
+    When I add a comment "Hello from Comment"
+    And I am on the index page for comments
+    And I follow "View"
+    And I follow "Delete Comment"
+    Then I should be on the index page for comments
+
+  Scenario: Deleting a comment from a commentable resource's page returns to that resource
+    Given a show configuration of:
+      """
+        ActiveAdmin.register Post
+      """
+    When I add a comment "Hello from Comment"
+    And I follow "Delete Comment"
+    Then I should be in the resource section for posts
+    And I should see "Comments (0)"

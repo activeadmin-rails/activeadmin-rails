@@ -43,7 +43,7 @@ module ActiveAdmin
               end
               span pretty_format comment.created_at
               if authorized?(ActiveAdmin::Auth::DESTROY, comment)
-                text_node link_to I18n.t('active_admin.comments.delete'), comments_url(comment.id), method: :delete, data: { confirm: I18n.t('active_admin.comments.delete_confirmation') }
+                text_node link_to I18n.t('active_admin.comments.delete'), comments_url(comment.id, return_to: 'back'), method: :delete, data: { confirm: I18n.t('active_admin.comments.delete_confirmation') }
               end
             end
             div class: 'active_admin_comment_body' do
