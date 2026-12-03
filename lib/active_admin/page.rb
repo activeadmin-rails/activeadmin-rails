@@ -71,7 +71,12 @@ module ActiveAdmin
       [namespace.module_name, camelized_resource_name + "Controller"].compact.join('::')
     end
 
-    # Override from `ActiveAdmin::Resource::Controllers`
+    # Override from `ActiveAdmin::Resource::Routes`
+    def route_collection_name
+      underscored_resource_name.to_sym
+    end
+
+    # Override from `ActiveAdmin::Resource::Routes`
     def route_uncountable?
       false
     end

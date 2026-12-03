@@ -32,10 +32,18 @@ module ActiveAdmin
         @route_builder ||= RouteBuilder.new(self)
       end
 
-      def route_uncountable?
-        config = resources_configuration[:self]
+      # @return [Symbol] the route name for the collection, e.g. :posts
+      def route_collection_name
+        resource_name.route_key.to_sym
+      end
 
-        config[:route_collection_name] == config[:route_instance_name]
+      # @return [Symbol] the route name for a member, e.g. :post
+      def route_instance_name
+        resource_name.singular.to_sym
+      end
+
+      def route_uncountable?
+        route_collection_name == route_instance_name
       end
 
       private
@@ -47,7 +55,7 @@ module ActiveAdmin
 
         def collection_path(params, additional_params = {})
           route_name = route_name(
-            resource.resources_configuration[:self][:route_collection_name],
+            resource.route_collection_name,
             suffix: (resource.route_uncountable? ? "index_path" : "path")
           )
 
@@ -56,7 +64,7 @@ module ActiveAdmin
 
         def batch_action_path(params, additional_params = {})
           route_name = route_name(
-            resource.resources_configuration[:self][:route_collection_name],
+            resource.route_collection_name,
             action: :batch_action,
             suffix: (resource.route_uncountable? ? "index_path" : "path")
           )
@@ -70,7 +78,7 @@ module ActiveAdmin
         # @param instance [ActiveRecord::Base] the instance we want the path of
         # @example "/admin/posts/1"
         def instance_path(instance, additional_params = {})
-          route_name = route_name(resource.resources_configuration[:self][:route_instance_name])
+          route_name = route_name(resource.route_instance_name)
 
           routes.public_send route_name, *route_instance_params(instance), additional_params
         end
@@ -79,8 +87,7 @@ module ActiveAdmin
         # @param instance [ActiveRecord::Base] the instance we want the path of
         # @example "/admin/posts/1/edit"
         def edit_instance_path(instance, additional_params = {})
-          path = resource.resources_configuration[:self][:route_instance_name]
-          route_name = route_name(path, action: :edit)
+          route_name = route_name(resource.route_instance_name, action: :edit)
 
           routes.public_send route_name, *route_instance_params(instance), additional_params
         end

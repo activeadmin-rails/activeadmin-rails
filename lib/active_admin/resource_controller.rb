@@ -30,6 +30,15 @@ module ActiveAdmin
       end
     end
 
+    def self.defaults(options)
+      if (finder = options[:finder] || options['finder'])
+        Deprecation.warn "`defaults finder: #{finder.inspect}` is deprecated, " \
+                         "use `config.finder = #{finder.to_sym.inspect}` instead"
+        active_admin_config.finder = finder.to_sym
+      end
+      super
+    end
+
     # Inherited Resources uses the `self.inherited(base)` hook to add
     # in `self.resource_class`. To override it, we need to install
     # our resource_class method each time we're inherited from.

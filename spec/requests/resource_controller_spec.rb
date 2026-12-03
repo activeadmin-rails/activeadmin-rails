@@ -200,12 +200,10 @@ RSpec.describe ActiveAdmin::ResourceController, type: :request do
     end
   end
 
-  describe 'defaults finder:' do
+  describe 'finder' do
     let(:resource) do
       namespace.register Post do
-        controller do
-          defaults finder: :find_by_title!
-        end
+        config.finder = :find_by_title!
       end
     end
 
