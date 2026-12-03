@@ -95,12 +95,17 @@ module ActiveAdmin
         end
       end
 
-      # Does the actual work of finding a resource in the database. This
-      # method uses the finder method as defined in InheritedResources.
+      # Does the actual work of finding a resource in the database, using
+      # the resource's configured finder.
       #
       # @return [ActiveRecord::Base] An active record object.
       def find_resource
         scoped_collection.send method_for_find, params[:id]
+      end
+
+      # @return [Symbol] the method used to find a resource by its id param
+      def method_for_find
+        active_admin_config.finder || :find
       end
 
       # Builds, memoize and authorize a new instance of the resource. The
