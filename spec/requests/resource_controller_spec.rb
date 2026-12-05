@@ -296,11 +296,45 @@ RSpec.describe ActiveAdmin::ResourceController, type: :request do
       ]
     end
 
+    context 'without an index action' do
+      let(:resource) do
+        namespace.register Post do
+          belongs_to :user
+          actions :show, :destroy
+        end
+      end
+
+      it 'redirects to the parent on destroy' do
+        delete "/users/#{user.id}/posts/#{own_post.id}"
+        expect(response).to redirect_to "/users/#{user.id}"
+      end
+    end
+
     context 'when optional' do
       let(:resource) do
         namespace.register Post do
           belongs_to :user, optional: true
+
+          member_action :urls do
+            resource
+            render plain: [resource_path, collection_path, new_resource_path, parent_path.to_s].join("\n")
+          end
         end
+      end
+
+      it 'generates unnested URLs without a parent' do
+        get "/posts/#{own_post.id}/urls"
+        expect(response.body.lines.map(&:chomp)).to eq [
+          "/posts/#{own_post.id}", '/posts', '/posts/new'
+        ]
+      end
+
+      it 'generates nested URLs with a parent' do
+        get "/users/#{user.id}/posts/#{own_post.id}/urls"
+        expect(response.body.lines.map(&:chomp)).to eq [
+          "/users/#{user.id}/posts/#{own_post.id}", "/users/#{user.id}/posts",
+          "/users/#{user.id}/posts/new", "/users/#{user.id}"
+        ]
       end
 
       it 'lists all resources without a parent' do

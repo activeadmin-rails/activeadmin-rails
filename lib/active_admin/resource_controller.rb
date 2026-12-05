@@ -3,6 +3,7 @@ require 'active_admin/resource_controller/data_access'
 require 'active_admin/resource_controller/decorators'
 require 'active_admin/resource_controller/scoping'
 require 'active_admin/resource_controller/streaming'
+require 'active_admin/resource_controller/url_helpers'
 require 'active_admin/resource_controller/sidebars'
 require 'active_admin/resource_controller/resource_class_methods'
 
@@ -15,6 +16,7 @@ module ActiveAdmin
 
     include ActionBuilder
     include Decorators
+    include UrlHelpers
     include DataAccess
     include Scoping
     include Streaming

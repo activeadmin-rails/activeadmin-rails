@@ -20,6 +20,12 @@ module ActiveAdmin
       # Reference to the Resource object which initialized
       # this controller
       attr_accessor :active_admin_config
+
+      private
+
+      # Resource controllers define their own URL helpers; don't let
+      # Inherited Resources generate per-controller ones that override them.
+      def create_resources_url_helpers!; end
     end
 
     # By default Rails will render un-implemented actions when the view exists. Because Active
