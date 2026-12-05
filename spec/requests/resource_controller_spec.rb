@@ -296,6 +296,42 @@ RSpec.describe ActiveAdmin::ResourceController, type: :request do
       ]
     end
 
+    it 'sets an ivar named after the parent' do
+      get "/users/#{user.id}/posts/#{own_post.id}/urls"
+      expect(controller.instance_variable_get(:@user)).to eq user
+    end
+
+    context 'with a finder' do
+      let(:resource) do
+        namespace.register Post do
+          belongs_to :user, finder: :find_by_first_name!
+        end
+      end
+
+      it 'finds the parent with the finder' do
+        get '/users/Jane/posts'
+        expect(response).to have_http_status(:ok)
+        expect(page).to have_css 'td.col-title', text: 'Mine'
+        expect(page).not_to have_css 'td.col-title', text: 'Theirs'
+      end
+    end
+
+    context 'with a deprecated option' do
+      let(:resource) do
+        ActiveAdmin::Deprecation.deprecator.silence do
+          namespace.register Post do
+            belongs_to :user, collection_name: :users
+          end
+        end
+      end
+
+      it 'still scopes to the parent' do
+        get "/users/#{user.id}/posts"
+        expect(page).to have_css 'td.col-title', text: 'Mine'
+        expect(page).not_to have_css 'td.col-title', text: 'Theirs'
+      end
+    end
+
     context 'without an index action' do
       let(:resource) do
         namespace.register Post do
