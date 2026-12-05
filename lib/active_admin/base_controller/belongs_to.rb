@@ -9,7 +9,7 @@ module ActiveAdmin
       OPTIONS = [:optional, :class_name, :param, :finder].freeze
 
       included do
-        class_attribute :legacy_belongs_to, instance_writer: false, default: false
+        class_attribute :legacy_belongs_to, instance_accessor: false, instance_predicate: false, default: false
         helper_method :parent, :parent?
       end
 
@@ -44,7 +44,7 @@ module ActiveAdmin
       # The chain of objects resources are found through: the object
       # returned by `begin_of_association_chain`, followed by the parent.
       def association_chain
-        return super if legacy_belongs_to
+        return super if self.class.legacy_belongs_to
 
         @association_chain ||= begin
           chain = [begin_of_association_chain].compact

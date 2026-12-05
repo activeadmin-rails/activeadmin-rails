@@ -173,6 +173,50 @@ RSpec.describe ActiveAdmin::ResourceController, type: :request do
       get '/posts/new' # matches show with id "new"
       expect(response).to have_http_status(:not_found)
     end
+
+    context 'with all except some' do
+      let(:resource) do
+        namespace.register Post do
+          actions :all, except: [:destroy, :edit]
+        end
+      end
+
+      it 'removes the excepted actions' do
+        expect(PostsController.action_methods).to include('index', 'show', 'new', 'create', 'update')
+        expect(PostsController.action_methods).not_to include('destroy', 'edit')
+      end
+    end
+  end
+
+  describe 'customized responses' do
+    let(:resource) do
+      namespace.register Post do
+        permit_params :title
+
+        controller do
+          def create
+            create! { collection_path(created: 1) }
+          end
+
+          def update
+            update! do |format|
+              format.html { redirect_to collection_path(updated: 1) }
+            end
+          end
+        end
+      end
+    end
+
+    it 'redirects to the location returned by a block without arguments' do
+      post '/posts', params: { post: { title: 'New' } }
+      expect(response).to redirect_to '/posts?created=1'
+    end
+
+    it 'responds with a block taking the responder' do
+      post_record = Post.create!(title: 'Hello')
+      patch "/posts/#{post_record.id}", params: { post: { title: 'Changed' } }
+      expect(response).to redirect_to '/posts?updated=1'
+    end
   end
 
   describe 'instance variables' do
@@ -197,6 +241,13 @@ RSpec.describe ActiveAdmin::ResourceController, type: :request do
     it 'sets an ivar named after the collection on index' do
       get '/posts'
       expect(response.headers['X-Posts']).to eq 'Hello'
+    end
+
+    it 'also sets @resource and @collection' do
+      get "/posts/#{post_record.id}"
+      expect(controller.instance_variable_get(:@resource)).to eq post_record
+      get '/posts'
+      expect(controller.instance_variable_get(:@collection).map(&:title)).to eq ['Hello']
     end
   end
 

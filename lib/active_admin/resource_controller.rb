@@ -1,4 +1,5 @@
 require 'active_admin/resource_controller/action_builder'
+require 'active_admin/resource_controller/actions'
 require 'active_admin/resource_controller/data_access'
 require 'active_admin/resource_controller/decorators'
 require 'active_admin/resource_controller/scoping'
@@ -15,6 +16,7 @@ module ActiveAdmin
     respond_to :csv, only: :index
 
     include ActionBuilder
+    include Actions
     include Decorators
     include UrlHelpers
     include DataAccess

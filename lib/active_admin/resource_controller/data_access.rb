@@ -15,7 +15,8 @@ module ActiveAdmin
 
           define_active_admin_callbacks :build, :create, :update, :save, :destroy
 
-          helper_method :current_scope
+          helper_method :current_scope, :resource, :collection, :resource_class,
+                        :resource_instance_name, :resource_collection_name
         end
       end
 
@@ -334,6 +335,49 @@ module ActiveAdmin
         else
           super
         end
+      end
+
+      # The attributes to build or update the resource with, followed by any
+      # options for `assign_attributes`.
+      #
+      # @return [Array]
+      def resource_params
+        @resource_params ||= begin
+          parameters = permitted_params || params
+          [parameters[active_admin_config.param_key] || parameters[resource_instance_name] || {}]
+        end
+      end
+
+      # @return [Symbol] the resource's name, e.g. :post
+      def resource_instance_name
+        active_admin_config.resource_name.singular.to_sym
+      end
+
+      # @return [Symbol] the collection's name, e.g. :posts
+      def resource_collection_name
+        active_admin_config.route_collection_name
+      end
+
+      # The resource is available as @resource and as an instance variable
+      # named after it, e.g. @post.
+      def get_resource_ivar
+        instance_variable_get(:"@#{resource_instance_name}") if instance_variable_defined?(:"@#{resource_instance_name}")
+      end
+
+      def set_resource_ivar(resource)
+        @resource = resource
+        instance_variable_set(:"@#{resource_instance_name}", resource)
+      end
+
+      # The collection is available as @collection and as an instance variable
+      # named after it, e.g. @posts.
+      def get_collection_ivar
+        instance_variable_get(:"@#{resource_collection_name}") if instance_variable_defined?(:"@#{resource_collection_name}")
+      end
+
+      def set_collection_ivar(collection)
+        @collection = collection
+        instance_variable_set(:"@#{resource_collection_name}", collection)
       end
 
       private
