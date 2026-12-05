@@ -1,4 +1,5 @@
 require 'active_admin/base_controller/authorization'
+require 'active_admin/base_controller/belongs_to'
 require 'active_admin/base_controller/menu'
 
 module ActiveAdmin
@@ -36,6 +37,7 @@ module ActiveAdmin
     end
 
     include Authorization
+    include BelongsTo
     include Menu
 
     private

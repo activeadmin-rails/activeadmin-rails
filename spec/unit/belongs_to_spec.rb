@@ -49,6 +49,35 @@ RSpec.describe ActiveAdmin::Resource::BelongsTo do
     end
   end
 
+  describe "parent lookup" do
+    it "defaults to finding the target class by its id param" do
+      expect(belongs_to.param).to eq :user_id
+      expect(belongs_to.finder).to eq :find
+      expect(belongs_to.parent_class).to eq User
+      expect(belongs_to.instance_name).to eq :user
+      expect(belongs_to.collection_name).to eq :users
+    end
+
+    it "accepts a param and finder" do
+      belongs_to = ActiveAdmin::Resource::BelongsTo.new post_config, :user, param: :owner_id, finder: :find_by_name!
+      expect(belongs_to.param).to eq :owner_id
+      expect(belongs_to.to_param).to eq :owner_id
+      expect(belongs_to.finder).to eq :find_by_name!
+    end
+  end
+
+  describe "controller options" do
+    it "warns about options it does not support" do
+      expect(ActiveAdmin::Deprecation).to receive(:warn).with(/:collection_name/)
+      ActiveAdmin.register(Post) { belongs_to :user, collection_name: :users }
+    end
+
+    it "does not warn about options it supports" do
+      expect(ActiveAdmin::Deprecation).not_to receive(:warn)
+      ActiveAdmin.register(Post) { belongs_to :user, optional: true, param: :user_id, finder: :find }
+    end
+  end
+
   it "should be optional" do
     belongs_to = ActiveAdmin::Resource::BelongsTo.new post_config, :user, optional: true
     expect(belongs_to).to be_optional
