@@ -17,6 +17,11 @@ module ActiveAdmin
         # The parent is configured by the resource's `belongs_to`; options this
         # controller does not support are handed to Inherited Resources.
         def belongs_to(target, options = {})
+          if options.key?(:param) || options.key?('param')
+            Deprecation.warn "The belongs_to :param option is deprecated and will be removed in a future " \
+                             "version: nested routes always use the parent resource's id param"
+          end
+
           unsupported = options.keys.map(&:to_sym) - OPTIONS
           return if unsupported.empty?
 

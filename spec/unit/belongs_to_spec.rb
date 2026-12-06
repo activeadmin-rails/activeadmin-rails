@@ -74,7 +74,12 @@ RSpec.describe ActiveAdmin::Resource::BelongsTo do
 
     it "does not warn about options it supports" do
       expect(ActiveAdmin::Deprecation).not_to receive(:warn)
-      ActiveAdmin.register(Post) { belongs_to :user, optional: true, param: :user_id, finder: :find }
+      ActiveAdmin.register(Post) { belongs_to :user, optional: true, class_name: 'User', finder: :find }
+    end
+
+    it "warns about the param option" do
+      expect(ActiveAdmin::Deprecation).to receive(:warn).with(/:param option is deprecated/)
+      ActiveAdmin.register(Post) { belongs_to :user, param: :user_id }
     end
   end
 
