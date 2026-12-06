@@ -27,9 +27,9 @@ module ActiveAdmin
       # at the end of the association chain, or the resource class.
       def end_of_association_chain
         if (chain = association_chain.last)
-          apply_scopes_if_available chain.public_send(method_for_association_chain)
+          chain.public_send(method_for_association_chain)
         else
-          apply_scopes_if_available resource_class
+          resource_class
         end
       end
 
@@ -37,13 +37,6 @@ module ActiveAdmin
       # #end_of_association_chain.
       def method_for_build
         (begin_of_association_chain || parent?) ? :build : :new
-      end
-
-      private
-
-      # Applies has_scope scopes when the controller uses has_scope.
-      def apply_scopes_if_available(target)
-        respond_to?(:apply_scopes, true) ? apply_scopes(target) : target
       end
     end
   end

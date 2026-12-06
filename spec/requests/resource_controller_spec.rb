@@ -367,22 +367,6 @@ RSpec.describe ActiveAdmin::ResourceController, type: :request do
       end
     end
 
-    context 'with a deprecated option' do
-      let(:resource) do
-        ActiveAdmin::Deprecation.deprecator.silence do
-          namespace.register Post do
-            belongs_to :user, collection_name: :users
-          end
-        end
-      end
-
-      it 'still scopes to the parent' do
-        get "/users/#{user.id}/posts"
-        expect(page).to have_css 'td.col-title', text: 'Mine'
-        expect(page).not_to have_css 'td.col-title', text: 'Theirs'
-      end
-    end
-
     context 'without an index action' do
       let(:resource) do
         namespace.register Post do

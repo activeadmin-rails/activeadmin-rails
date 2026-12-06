@@ -1,5 +1,5 @@
 module ActiveAdmin
-  class BaseController < ::InheritedResources::Base
+  class BaseController < ::ApplicationController
     module Menu
       extend ActiveSupport::Concern
 

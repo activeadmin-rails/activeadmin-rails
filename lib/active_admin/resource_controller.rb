@@ -6,7 +6,6 @@ require 'active_admin/resource_controller/scoping'
 require 'active_admin/resource_controller/streaming'
 require 'active_admin/resource_controller/url_helpers'
 require 'active_admin/resource_controller/sidebars'
-require 'active_admin/resource_controller/resource_class_methods'
 
 module ActiveAdmin
   # All Resources Controller inherits from this controller.
@@ -24,32 +23,20 @@ module ActiveAdmin
     include Streaming
     include Sidebars
     include ViewHelpers::DownloadFormatLinksHelper
-    extend  ResourceClassMethods
 
     def self.active_admin_config=(config)
       @active_admin_config = config
     end
 
-    def self.defaults(options)
-      options = options.symbolize_keys
-      if (finder = options.delete(:finder))
-        Deprecation.warn "`defaults finder: #{finder.inspect}` is deprecated, " \
-                         "use `config.finder = #{finder.to_sym.inspect}` instead"
-        active_admin_config.finder = finder.to_sym
-      end
-      if options.any?
-        Deprecation.warn "`defaults #{options.keys.map { |key| "#{key}:" }.join(', ')}` is deprecated " \
-                         "and will be removed in a future version"
-      end
-      super
+    # @return [Class] the class of the resources this controller manages
+    def self.resource_class
+      active_admin_config&.resource_class
     end
 
-    # Inherited Resources uses the `self.inherited(base)` hook to add
-    # in `self.resource_class`. To override it, we need to install
-    # our resource_class method each time we're inherited from.
-    def self.inherited(base)
-      super(base)
-      base.override_resource_class_methods!
+    protected
+
+    def resource_class
+      self.class.resource_class
     end
 
     private

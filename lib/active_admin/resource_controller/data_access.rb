@@ -1,8 +1,7 @@
 module ActiveAdmin
   class ResourceController < BaseController
 
-    # This module overrides most of the data access methods in Inherited
-    # Resources to provide Active Admin with it's data.
+    # This module provides Active Admin with its data.
     #
     # The module also deals with authorization and resource callbacks.
     #
@@ -129,8 +128,7 @@ module ActiveAdmin
         end
       end
 
-      # Builds a new resource. This method uses the method_for_build provided
-      # by Inherited Resources.
+      # Builds a new resource with #method_for_build.
       #
       # @return [ActiveRecord::Base] An un-saved active record base object
       def build_new_resource

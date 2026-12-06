@@ -52,16 +52,16 @@ Tool                  | Description
 [Arbo]                | HTML Views in Ruby.
 [Devise]              | Powerful, extensible user authentication
 [Formtastic]          | A Rails form builder plugin with semantically rich and accessible markup
-[Inherited Resources] | Simplifies controllers with pre-built RESTful controller actions
 [Kaminari]            | Elegant pagination for any sort of collection
 [Ransack]             | Provides a simple search API to query your data
+[Responders]          | Responds to controller actions with flash messages and redirects
 
 [Arbo]: https://github.com/varyonic/arbo
 [Devise]: https://github.com/plataformatec/devise
 [Formtastic]: https://github.com/justinfrench/formtastic
-[Inherited Resources]: https://github.com/activeadmin/inherited_resources
 [Kaminari]: https://github.com/kaminari/kaminari
 [Ransack]: https://github.com/activerecord-hackery/ransack
+[Responders]: https://github.com/heartcombo/responders
 
 [rubygems_badge]: http://img.shields.io/gem/v/activeadmin-rails.svg
 [rubygems]: https://rubygems.org/gems/activeadmin-rails
