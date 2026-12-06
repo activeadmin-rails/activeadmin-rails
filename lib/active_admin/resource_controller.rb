@@ -39,7 +39,7 @@ module ActiveAdmin
       end
       if options.any?
         Deprecation.warn "`defaults #{options.keys.map { |key| "#{key}:" }.join(', ')}` is deprecated " \
-                         "and will be removed in Active Admin 2.0"
+                         "and will be removed in a future version"
       end
       super
     end

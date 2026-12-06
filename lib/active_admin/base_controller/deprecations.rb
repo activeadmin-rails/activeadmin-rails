@@ -1,7 +1,7 @@
 module ActiveAdmin
   class BaseController < ::InheritedResources::Base
 
-    # Class methods that will not be available in Active Admin 2.0.
+    # Class methods that will not be available in a future version.
     module Deprecations
       DEPRECATED_CLASS_METHODS = {
         custom_actions:         'use `member_action` or `collection_action`',
@@ -15,7 +15,7 @@ module ActiveAdmin
 
       DEPRECATED_CLASS_METHODS.each do |name, advice|
         define_method name do |*args, **options, &block|
-          message = "`#{name}` is deprecated and will be removed in Active Admin 2.0"
+          message = "`#{name}` is deprecated and will be removed in a future version"
           message += "; #{advice}" if advice
           Deprecation.warn message
           super(*args, **options, &block)
@@ -23,7 +23,7 @@ module ActiveAdmin
       end
 
       def has_scope(*args, **options, &block)
-        Deprecation.warn "Active Admin 2.0 will not apply `has_scope` scopes to the collection; " \
+        Deprecation.warn "A future version will not apply `has_scope` scopes to the collection; " \
                          "call `apply_scopes` in `scoped_collection` instead"
         super
       end

@@ -1,34 +1,5 @@
 # Changelog
 
-## Unreleased
-
-Active Admin's controllers no longer rely on Inherited Resources for their
-behaviour. Inherited Resources remains a dependency in this release and will
-be removed in 2.0.
-
-### Enhancements
-
-* Add `config.finder` to find resources by something other than their id.
-* Make the resource and collection available to views as `@resource` and
-  `@collection`, as well as by their names (e.g. `@post` and `@posts`).
-
-### Bug Fixes
-
-* Fix comment deletion redirects (backported from activeadmin [#6482] and
-  [#9031]).
-
-### Deprecations
-
-* `defaults finder:` in a controller: use `config.finder` instead.
-* Other `defaults` options.
-* `belongs_to` options other than `:optional`, `:class_name`, `:param` and
-  `:finder`.
-* The controller class methods `custom_actions`, `nested_belongs_to`,
-  `optional_belongs_to`, `polymorphic_belongs_to`, `singleton_belongs_to`,
-  `with_role` and `without_protection`.
-* Applying `has_scope` scopes to the collection automatically: call
-  `apply_scopes` in `scoped_collection` instead.
-
 ## 1.8.0 [☰](https://github.com/varyonic/activeadmin-rails/compare/v1.7.2...v1.8.0)
 
 This release supports both Sprockets and Propshaft. CSS has been modernized and updated to Dart Sass.
@@ -483,10 +454,8 @@ Please check [0-6-stable] for previous changes.
 [#5842]: https://github.com/activeadmin/activeadmin/pull/5956
 [#6000]: https://github.com/activeadmin/activeadmin/pull/6000
 [#6237]: https://github.com/activeadmin/activeadmin/pull/6237
-[#6482]: https://github.com/activeadmin/activeadmin/pull/6482
 [#7235]: https://github.com/activeadmin/activeadmin/pull/7235
 [#7332]: https://github.com/activeadmin/activeadmin/pull/7332
-[#9031]: https://github.com/activeadmin/activeadmin/pull/9031
 
 [#14]: https://github.com/varyonic/activeadmin-rails/pull/14
 [#15]: https://github.com/varyonic/activeadmin-rails/pull/15

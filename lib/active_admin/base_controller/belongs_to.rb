@@ -21,7 +21,7 @@ module ActiveAdmin
           return if unsupported.empty?
 
           Deprecation.warn "belongs_to option(s) #{unsupported.map(&:inspect).join(', ')} " \
-                           "are deprecated and will not be supported in Active Admin 2.0"
+                           "are deprecated and will not be supported in a future version"
           self.legacy_belongs_to = true
           super
         end
