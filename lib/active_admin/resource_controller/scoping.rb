@@ -36,7 +36,7 @@ module ActiveAdmin
       # Returns the method used to build a new resource from
       # #end_of_association_chain.
       def method_for_build
-        (begin_of_association_chain || parent?) ? :build : :new
+        association_chain.empty? ? :new : :build
       end
     end
   end

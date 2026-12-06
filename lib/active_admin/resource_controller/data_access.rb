@@ -165,9 +165,8 @@ module ActiveAdmin
       #
       # @param [ActiveRecord::Base] object The instance to update
       #
-      # @param [Array] attributes An array with the attributes in the first position
-      #                           and the Active Record "role" in the second. The role
-      #                           may be set to nil.
+      # @param [Array] attributes The attributes in the first position, followed by
+      #                           any options for `assign_attributes` (see #resource_params).
       #
       # @return [void]
       def update_resource(object, attributes)
