@@ -1,5 +1,6 @@
 require 'active_admin/base_controller/authorization'
 require 'active_admin/base_controller/belongs_to'
+require 'active_admin/base_controller/deprecations'
 require 'active_admin/base_controller/menu'
 
 module ActiveAdmin
@@ -57,6 +58,7 @@ module ActiveAdmin
     include Authorization
     include BelongsTo
     include Menu
+    extend Deprecations
 
     private
 
