@@ -1,12 +1,11 @@
 require 'active_admin/base_controller/authorization'
 require 'active_admin/base_controller/belongs_to'
-require 'active_admin/base_controller/deprecations'
 require 'active_admin/base_controller/menu'
 
 module ActiveAdmin
   # BaseController for ActiveAdmin.
   # It implements ActiveAdmin controllers core features.
-  class BaseController < ::InheritedResources::Base
+  class BaseController < ::ApplicationController
     helper ::ActiveAdmin::ViewHelpers
     helper_method :env
 
@@ -40,12 +39,6 @@ module ActiveAdmin
       # Reference to the Resource object which initialized
       # this controller
       attr_accessor :active_admin_config
-
-      private
-
-      # Resource controllers define their own URL helpers; don't let
-      # Inherited Resources generate per-controller ones that override them.
-      def create_resources_url_helpers!; end
     end
 
     # By default Rails will render un-implemented actions when the view exists. Because Active
@@ -58,7 +51,6 @@ module ActiveAdmin
     include Authorization
     include BelongsTo
     include Menu
-    extend Deprecations
 
     private
 

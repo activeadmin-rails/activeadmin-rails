@@ -1,5 +1,5 @@
 module ActiveAdmin
-  class BaseController < ::InheritedResources::Base
+  class BaseController < ::ApplicationController
 
     # Loads the parent of a resource or page registered with `belongs_to`,
     # and builds the association chain resources are found through.
@@ -9,13 +9,11 @@ module ActiveAdmin
       OPTIONS = [:optional, :class_name, :param, :finder].freeze
 
       included do
-        class_attribute :legacy_belongs_to, instance_accessor: false, instance_predicate: false, default: false
-        helper_method :parent, :parent?
+        helper_method :parent, :parent?, :association_chain
       end
 
       class_methods do
-        # The parent is configured by the resource's `belongs_to`; options this
-        # controller does not support are handed to Inherited Resources.
+        # The parent is configured by the resource's `belongs_to`.
         def belongs_to(target, options = {})
           if options.key?(:param) || options.key?('param')
             Deprecation.warn "The belongs_to :param option is deprecated and will be removed in a future " \
@@ -25,10 +23,7 @@ module ActiveAdmin
           unsupported = options.keys.map(&:to_sym) - OPTIONS
           return if unsupported.empty?
 
-          Deprecation.warn "belongs_to option(s) #{unsupported.map(&:inspect).join(', ')} " \
-                           "are deprecated and will not be supported in a future version"
-          self.legacy_belongs_to = true
-          super
+          raise ArgumentError, "Unsupported belongs_to option(s): #{unsupported.map(&:inspect).join(', ')}"
         end
       end
 
@@ -49,8 +44,6 @@ module ActiveAdmin
       # The chain of objects resources are found through: the object
       # returned by `begin_of_association_chain`, followed by the parent.
       def association_chain
-        return super if self.class.legacy_belongs_to
-
         @association_chain ||= begin
           chain = [begin_of_association_chain].compact
           chain << find_parent(chain.last) if parent?

@@ -67,9 +67,10 @@ RSpec.describe ActiveAdmin::Resource::BelongsTo do
   end
 
   describe "controller options" do
-    it "warns about options it does not support" do
-      expect(ActiveAdmin::Deprecation).to receive(:warn).with(/:collection_name/)
-      ActiveAdmin.register(Post) { belongs_to :user, collection_name: :users }
+    it "rejects options it does not support" do
+      expect {
+        ActiveAdmin.register(Post) { belongs_to :user, collection_name: :users }
+      }.to raise_error(ArgumentError, /:collection_name/)
     end
 
     it "does not warn about options it supports" do

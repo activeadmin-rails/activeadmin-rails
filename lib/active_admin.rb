@@ -7,7 +7,7 @@ require 'kaminari'
 require 'formtastic'
 require 'formtastic_i18n'
 require 'dartsass-rails'
-require 'inherited_resources'
+require 'responders'
 require 'action_view'
 require 'arbo'
 
