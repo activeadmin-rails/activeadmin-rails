@@ -27,18 +27,19 @@ module ActiveAdmin
     extend  ResourceClassMethods
 
     def self.active_admin_config=(config)
-      if @active_admin_config = config
-        defaults resource_class: config.resource_class,
-                 route_prefix:   config.route_prefix,
-                 instance_name:  config.resource_name.singular
-      end
+      @active_admin_config = config
     end
 
     def self.defaults(options)
-      if (finder = options[:finder] || options['finder'])
+      options = options.symbolize_keys
+      if (finder = options.delete(:finder))
         Deprecation.warn "`defaults finder: #{finder.inspect}` is deprecated, " \
                          "use `config.finder = #{finder.to_sym.inspect}` instead"
         active_admin_config.finder = finder.to_sym
+      end
+      if options.any?
+        Deprecation.warn "`defaults #{options.keys.map { |key| "#{key}:" }.join(', ')}` is deprecated " \
+                         "and will be removed in a future version"
       end
       super
     end
