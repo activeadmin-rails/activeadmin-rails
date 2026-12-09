@@ -15,7 +15,8 @@ module ActiveAdmin
 
           define_active_admin_callbacks :build, :create, :update, :save, :destroy
 
-          helper_method :current_scope
+          helper_method :current_scope, :resource, :collection, :resource_class,
+                        :resource_instance_name, :resource_collection_name
         end
       end
 
@@ -35,8 +36,8 @@ module ActiveAdmin
       # method delegates the finding of the collection to #find_collection.
       #
       # Once #collection has been called, the collection is available using
-      # either the @collection instance variable or an instance variable named
-      # after the resource that the collection is for. eg: Post => @post.
+      # an instance variable named after the resource that the collection is
+      # for. eg: Post => @posts.
       #
       # @return [ActiveRecord::Relation] The collection for the index
       def collection
@@ -95,12 +96,17 @@ module ActiveAdmin
         end
       end
 
-      # Does the actual work of finding a resource in the database. This
-      # method uses the finder method as defined in InheritedResources.
+      # Does the actual work of finding a resource in the database, using
+      # the resource's configured finder.
       #
       # @return [ActiveRecord::Base] An active record object.
       def find_resource
         scoped_collection.send method_for_find, params[:id]
+      end
+
+      # @return [Symbol] the method used to find a resource by its id param
+      def method_for_find
+        active_admin_config.finder || :find
       end
 
       # Builds, memoize and authorize a new instance of the resource. The
@@ -329,6 +335,49 @@ module ActiveAdmin
         else
           super
         end
+      end
+
+      # The attributes to build or update the resource with, followed by any
+      # options for `assign_attributes`.
+      #
+      # @return [Array]
+      def resource_params
+        @resource_params ||= begin
+          parameters = permitted_params || params
+          [parameters[active_admin_config.param_key] || parameters[resource_instance_name] || {}]
+        end
+      end
+
+      # @return [Symbol] the resource's name, e.g. :post
+      def resource_instance_name
+        active_admin_config.resource_name.singular.to_sym
+      end
+
+      # @return [Symbol] the collection's name, e.g. :posts
+      def resource_collection_name
+        active_admin_config.route_collection_name
+      end
+
+      # The resource is available as an instance variable named after it,
+      # e.g. @post. There is deliberately no @resource: Arbo views resolve
+      # view assigns before helpers, so it would shadow the resource helper
+      # and go stale when an action reassigns @post.
+      def get_resource_ivar
+        instance_variable_get(:"@#{resource_instance_name}") if instance_variable_defined?(:"@#{resource_instance_name}")
+      end
+
+      def set_resource_ivar(resource)
+        instance_variable_set(:"@#{resource_instance_name}", resource)
+      end
+
+      # The collection is available as an instance variable named after it,
+      # e.g. @posts, and not as @collection, for the same reason.
+      def get_collection_ivar
+        instance_variable_get(:"@#{resource_collection_name}") if instance_variable_defined?(:"@#{resource_collection_name}")
+      end
+
+      def set_collection_ivar(collection)
+        instance_variable_set(:"@#{resource_collection_name}", collection)
       end
 
       private

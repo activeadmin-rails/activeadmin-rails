@@ -60,6 +60,22 @@ RSpec.describe ActiveAdmin::Resource::Routes do
     end
   end
 
+  # ActiveModel::Name gives "PostData" the same singular and plural, but the
+  # router singularizes the route key to "post_datum", so the collection
+  # route is post_data rather than post_data_index.
+  context "when registering a resource whose route key Rails singularizes" do
+    let!(:config) { ActiveAdmin.register Post, as: "PostData" }
+    before { reload_routes! }
+
+    let(:post) { Post.new { |p| p.id = 123 } }
+
+    it "should return the collection and instance paths", :aggregate_failures do
+      expect(config.route_collection_path).to eq "/admin/post_data"
+      expect(config.route_instance_path(post)).to eq "/admin/post_data/123"
+      expect(config.route_edit_instance_path(post)).to eq "/admin/post_data/123/edit"
+    end
+  end
+
   context "when the resource belongs to another resource" do
     let(:config) { namespace.resource_for('Post') }
 

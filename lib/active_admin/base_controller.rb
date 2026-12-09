@@ -1,4 +1,6 @@
 require 'active_admin/base_controller/authorization'
+require 'active_admin/base_controller/belongs_to'
+require 'active_admin/base_controller/deprecations'
 require 'active_admin/base_controller/menu'
 
 module ActiveAdmin
@@ -14,12 +16,36 @@ module ActiveAdmin
     before_action :authenticate_active_admin_user
 
     class << self
-      # Ensure that this method is available for the DSL
-      public :actions
+      # Keeps only the given actions, removing the others:
+      #
+      #   actions :index, :show
+      #   actions :all, except: :destroy
+      #
+      def actions(*actions_to_keep)
+        raise ArgumentError, 'Provide the actions to keep.' if actions_to_keep.empty?
+
+        options = actions_to_keep.extract_options!
+        actions_to_remove = Array(options[:except]).map(&:to_sym)
+        unless actions_to_keep.first == :all
+          actions_to_remove += ACTIVE_ADMIN_ACTIONS - actions_to_keep.map(&:to_sym)
+        end
+
+        (instance_methods.map(&:to_sym) & actions_to_remove.uniq).each do |action|
+          bang = :"#{action}!"
+          undef_method action
+          undef_method bang if method_defined?(bang) || private_method_defined?(bang)
+        end
+      end
 
       # Reference to the Resource object which initialized
       # this controller
       attr_accessor :active_admin_config
+
+      private
+
+      # Resource controllers define their own URL helpers; don't let
+      # Inherited Resources generate per-controller ones that override them.
+      def create_resources_url_helpers!; end
     end
 
     # By default Rails will render un-implemented actions when the view exists. Because Active
@@ -30,7 +56,9 @@ module ActiveAdmin
     end
 
     include Authorization
+    include BelongsTo
     include Menu
+    extend Deprecations
 
     private
 
