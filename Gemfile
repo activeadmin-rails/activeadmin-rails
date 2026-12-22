@@ -1,6 +1,7 @@
 source 'https://rubygems.org'
 
 gem 'arbo'
+gem 'activeadmin-dsl', path: File.expand_path('activeadmin-dsl', __dir__)
 gem 'jquery-ui-rails', '< 8.x' # Pending release of fixed version, see jquery/jquery-ui#2344
 
 # Optional dependencies

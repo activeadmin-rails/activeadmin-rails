@@ -1,6 +1,5 @@
 # The registration DSL evaluates the blocks given to ActiveAdmin.register and
-# ActiveAdmin.register_page. Everything it needs from core is wired up here,
-# ready for extraction into the activeadmin-dsl gem.
+# ActiveAdmin.register_page, hooking into core through the extensions below.
 require 'active_admin/dsl'
 require 'active_admin/resource_dsl'
 require 'active_admin/page_dsl'

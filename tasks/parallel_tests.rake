@@ -44,7 +44,7 @@ namespace :parallel do
 
   desc "Run the specs in parallel"
   task spec: :setup_parallel_tests do
-    run_in_parallel "parallel_rspec spec/"
+    run_in_parallel "parallel_rspec spec/ activeadmin-dsl/spec/"
   end
 
   namespace :spec do

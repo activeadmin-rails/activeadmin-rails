@@ -123,8 +123,8 @@ require 'active_admin/error'
 require 'active_admin/batch_actions'
 require 'active_admin/filters'
 
-# Require the registration DSL, to be extracted into the activeadmin-dsl gem
-require 'active_admin/registration_dsl'
+# Require the registration DSL
+require 'activeadmin-dsl'
 
 # Require ORM-specific plugins
 require 'active_admin/orm/active_record' if defined? ActiveRecord
