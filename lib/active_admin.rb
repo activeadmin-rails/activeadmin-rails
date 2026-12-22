@@ -46,6 +46,7 @@ module ActiveAdmin
   autoload :PunditAdapter,            'active_admin/pundit_adapter'
   autoload :Resource,                 'active_admin/resource'
   autoload :ResourceController,       'active_admin/resource_controller'
+  autoload :Responder,                'active_admin/responder'
   autoload :ResourceDSL,              'active_admin/resource_dsl'
   autoload :Scope,                    'active_admin/scope'
   autoload :ScopeChain,               'active_admin/helpers/scope_chain'

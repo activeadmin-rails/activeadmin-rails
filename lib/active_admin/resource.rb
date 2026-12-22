@@ -46,6 +46,10 @@ module ActiveAdmin
       collection_actions << ControllerAction.new(name, options)
     end
 
+    # The method used to find a resource by its id param, e.g. :find_by_name.
+    # Defaults to finding by primary key.
+    attr_accessor :finder
+
     # The default sort order to use in the controller
     attr_writer :sort_order
     def sort_order
@@ -203,7 +207,7 @@ module ActiveAdmin
     private
 
     def method_for_find(id)
-      if finder = resources_configuration[:self][:finder]
+      if finder
         [finder, id]
       else
         primary_key = resource_class.respond_to?(:primary_key) ? resource_class.primary_key : :id

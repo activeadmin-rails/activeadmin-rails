@@ -1,8 +1,10 @@
 require 'active_admin/resource_controller/action_builder'
+require 'active_admin/resource_controller/actions'
 require 'active_admin/resource_controller/data_access'
 require 'active_admin/resource_controller/decorators'
 require 'active_admin/resource_controller/scoping'
 require 'active_admin/resource_controller/streaming'
+require 'active_admin/resource_controller/url_helpers'
 require 'active_admin/resource_controller/sidebars'
 require 'active_admin/resource_controller/resource_class_methods'
 
@@ -14,7 +16,9 @@ module ActiveAdmin
     respond_to :csv, only: :index
 
     include ActionBuilder
+    include Actions
     include Decorators
+    include UrlHelpers
     include DataAccess
     include Scoping
     include Streaming
@@ -23,11 +27,21 @@ module ActiveAdmin
     extend  ResourceClassMethods
 
     def self.active_admin_config=(config)
-      if @active_admin_config = config
-        defaults resource_class: config.resource_class,
-                 route_prefix:   config.route_prefix,
-                 instance_name:  config.resource_name.singular
+      @active_admin_config = config
+    end
+
+    def self.defaults(options)
+      options = options.symbolize_keys
+      if (finder = options.delete(:finder))
+        Deprecation.warn "`defaults finder: #{finder.inspect}` is deprecated, " \
+                         "use `config.finder = #{finder.to_sym.inspect}` instead"
+        active_admin_config.finder = finder.to_sym
       end
+      if options.any?
+        Deprecation.warn "`defaults #{options.keys.map { |key| "#{key}:" }.join(', ')}` is deprecated " \
+                         "and will be removed in a future version"
+      end
+      super
     end
 
     # Inherited Resources uses the `self.inherited(base)` hook to add

@@ -355,13 +355,10 @@ end
 
 ## Customizing resource retrieval
 
-Our controllers are built on [Inherited
-Resources](https://github.com/activeadmin/inherited_resources), so you can use
-[all of its
-features](https://github.com/activeadmin/inherited_resources#overwriting-defaults).
-
 If you need to customize the collection properties, you can overwrite the
-`scoped_collection` method.
+`scoped_collection` method. `end_of_association_chain` returns the relation
+resources are found in: the resource class, or its association on the parent
+when the resource [belongs to](#belongs-to) another.
 
 ```ruby
 class Admin::PostsController < ActiveAdmin::ResourceController
@@ -372,8 +369,8 @@ end
 ```
 
 If you need to completely replace the record retrieving code (e.g., you have a
-custom `to_param` implementation in your models), override the `resource` method
-on the controller:
+custom `to_param` implementation in your models), override the `find_resource`
+method on the controller:
 
 ```ruby
 class Admin::PostsController < ActiveAdmin::ResourceController
@@ -440,6 +437,16 @@ Projects will be available as usual and tickets will be available by visiting
 `/admin/projects/1/tickets` assuming that a Project with the id of 1 exists.
 Active Admin does not add "Tickets" to the global navigation because the routes
 can only be generated when there is a project id.
+
+The project is available in the controller and views as `parent` (and as
+`@project`). By default it is found with `Project.find(params[:project_id])`;
+the `finder` option changes this, e.g. for projects whose `to_param` is a slug:
+
+```ruby
+ActiveAdmin.register Ticket do
+  belongs_to :project, finder: :find_by_slug!
+end
+```
 
 To create links to the resource, you can add them to a sidebar (one of the many
 possibilities for how you may with to handle your user interface):

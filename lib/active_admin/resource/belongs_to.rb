@@ -40,8 +40,31 @@ module ActiveAdmin
         !optional?
       end
 
+      # The request param holding the parent's id, e.g. :user_id
       def to_param
-        :"#{@target_name}_id"
+        (@options[:param] || :"#{@target_name}_id").to_sym
+      end
+      alias param to_param
+
+      # The method used to find the parent by its id param
+      def finder
+        (@options[:finder] || :find).to_sym
+      end
+
+      # The class of the parent
+      def parent_class
+        target.resource_class
+      end
+
+      # The name of the instance variable holding the parent, e.g. :user
+      def instance_name
+        @target_name.to_sym
+      end
+
+      # The association used to find the parent when the controller's
+      # association chain is scoped (see `scope_to`), e.g. :users
+      def collection_name
+        @target_name.to_s.pluralize.to_sym
       end
     end
   end

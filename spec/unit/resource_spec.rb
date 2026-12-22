@@ -273,7 +273,21 @@ module ActiveAdmin
         end
       end
 
-      context 'when using controller finder' do
+      context 'when using a finder' do
+        let(:resource) do
+          namespace.register(Post) do
+            config.finder = :find_by_title!
+          end
+        end
+
+        it 'can find the post by the finder' do
+          allow(Post).to receive(:find_by_title!).with('title-name').and_return(post)
+
+          expect(resource.find_resource('title-name')).to eq post
+        end
+      end
+
+      context 'when using the deprecated controller finder' do
         let(:resource) do
           namespace.register(Post) do
             controller do
@@ -282,7 +296,8 @@ module ActiveAdmin
           end
         end
 
-        it 'can find the post by controller finder' do
+        it 'warns and can find the post by controller finder' do
+          expect(ActiveAdmin::Deprecation).to receive(:warn).with(/use `config.finder = :find_by_title!`/)
           allow(Post).to receive(:find_by_title!).with('title-name').and_return(post)
 
           expect(resource.find_resource('title-name')).to eq post

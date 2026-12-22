@@ -140,9 +140,10 @@ See also the [Custom Actions](8-custom-actions.md#http-verbs) example.
 You can use custom parameter instead of id
 
 ```ruby
-class Admin::User < ActiveAdmin::ResourceController
-  defaults finder: :find_by_name
+ActiveAdmin.register User do
+  config.finder = :find_by_name!
 end
 ```
 
-This defines the resource route as `/admin/users/john` if user name is john
+This finds the resource for `/admin/users/john` by the user name john. Define
+`to_param` in your model to generate such URLs.
