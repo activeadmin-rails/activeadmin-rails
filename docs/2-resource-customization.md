@@ -443,8 +443,8 @@ The project is available in the controller and views as `parent` (and as
 the `finder` option changes this, e.g. for projects whose `to_param` is a slug:
 
 ```ruby
-ActiveAdmin.register Ticket do
-  belongs_to :project, finder: :find_by_slug!
+ActiveAdmin.configure_resource Ticket do |config|
+  config.belongs_to :project, finder: :find_by_slug!
 end
 ```
 
@@ -452,14 +452,14 @@ To create links to the resource, you can add them to a sidebar (one of the many
 possibilities for how you may with to handle your user interface):
 
 ```ruby
-ActiveAdmin.register Project do
+ActiveAdmin.configure_resource Project do |config|
+  config.add_sidebar_section "Project Details", only: [:show, :edit], partial: 'details'
+end
 
-  sidebar "Project Details", only: [:show, :edit] do
-    ul do
-      li link_to "Tickets",    admin_project_tickets_path(resource)
-      li link_to "Milestones", admin_project_milestones_path(resource)
-    end
-  end
+# app/views/admin/projects/_details.html.arb
+ul do
+  li link_to "Tickets",    admin_project_tickets_path(resource)
+  li link_to "Milestones", admin_project_milestones_path(resource)
 end
 
 ActiveAdmin.configure_resource Ticket do |config|

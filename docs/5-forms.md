@@ -36,7 +36,7 @@ A customized `app/views/admin/posts/_form.html.arb` might look like:
 ```ruby
 content_for(:page_title) { 'A custom title' }
 
-active_admin_form_for(resource) do |f|
+active_admin_form_for([:admin, resource]) do |f|
   inputs 'Details' do
     input :title
     input :published_at, label: "Publish Post At"
@@ -92,7 +92,7 @@ end
 
 ```ruby
 # app/views/admin/posts/_form.html.arb
-active_admin_form_for(resource) do |f|
+active_admin_form_for([:admin, resource]) do |f|
   f.inputs 'Details' do
     f.input :title
     f.input :published_at, label: 'Publish Post At'
@@ -152,7 +152,7 @@ datepicker](http://jqueryui.com/datepicker/).  The datepicker input accepts any
 of the options available to the standard jQueryUI Datepicker. For example:
 
 ```ruby
-active_admin_form_for(resource) do |f|
+active_admin_form_for([:admin, resource]) do |f|
   f.input :starts_at, as: :datepicker,
                       datepicker_options: {
                         min_date: "2013-10-8",
@@ -175,7 +175,7 @@ If it's a proc, it will be called each time the datepicker is rendered.
 To display a list of all validation errors:
 
 ```ruby
-active_admin_form_for(resource) do |f|
+active_admin_form_for([:admin, resource]) do |f|
   f.semantic_errors *f.object.errors.keys
   # ...
 end
@@ -188,7 +188,7 @@ This is particularly useful to display errors on virtual or hidden attributes.
 You can arrange content in tabs as shown below:
 
 ```ruby
-active_admin_form_for(resource) do |f|
+active_admin_form_for([:admin, resource]) do |f|
   tabs do
     tab 'Basic' do
       f.inputs 'Basic Details' do

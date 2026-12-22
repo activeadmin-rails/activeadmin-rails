@@ -57,15 +57,13 @@ ActiveAdmin::BaseController.class_eval do
 end
 ```
 
-##### Second use the `controller` method
+##### Second add it to the resource controller
 
 This works only for one resource at a time.
 
 ```ruby
-ActiveAdmin.register User do
-  controller do
-    helper UserHelper
-  end
+class Admin::UsersController < ActiveAdmin::ResourceController
+  helper UserHelper
 end
 ```
 
