@@ -68,9 +68,6 @@ module ActiveAdmin
     # @return [Boolean]
     attr_writer :create_another
 
-    # Store a reference to the DSL so that we can dereference it during garbage collection.
-    attr_accessor :dsl
-
     # The string identifying a class to decorate our resource with for the view.
     # nil to not decorate.
     attr_accessor :decorator_class_name

@@ -29,7 +29,6 @@ module ActiveAdmin
   autoload :Dependency,               'active_admin/dependency'
   autoload :Deprecation,              'active_admin/deprecation'
   autoload :Devise,                   'active_admin/devise'
-  autoload :DSL,                      'active_admin/dsl'
   autoload :Event,                    'active_admin/event'
   autoload :FormBuilder,              'active_admin/form_builder'
   autoload :Inputs,                   'active_admin/inputs'
@@ -42,12 +41,10 @@ module ActiveAdmin
   autoload :Page,                     'active_admin/page'
   autoload :PagePresenter,            'active_admin/page_presenter'
   autoload :PageController,           'active_admin/page_controller'
-  autoload :PageDSL,                  'active_admin/page_dsl'
   autoload :PunditAdapter,            'active_admin/pundit_adapter'
   autoload :Resource,                 'active_admin/resource'
   autoload :ResourceController,       'active_admin/resource_controller'
   autoload :Responder,                'active_admin/responder'
-  autoload :ResourceDSL,              'active_admin/resource_dsl'
   autoload :Scope,                    'active_admin/scope'
   autoload :ScopeChain,               'active_admin/helpers/scope_chain'
   autoload :SidebarSection,           'active_admin/sidebar_section'
@@ -125,6 +122,9 @@ require 'active_admin/error'
 # Require internal plugins
 require 'active_admin/batch_actions'
 require 'active_admin/filters'
+
+# Require the registration DSL, to be extracted into the activeadmin-dsl gem
+require 'active_admin/registration_dsl'
 
 # Require ORM-specific plugins
 require 'active_admin/orm/active_record' if defined? ActiveRecord
