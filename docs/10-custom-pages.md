@@ -17,18 +17,23 @@ custom pages provide you with a familiar syntax and feature set:
 
 ## Create a new Page
 
-Creating a page is as simple as calling `register_page`:
+The page generator `rails g active_admin:page Calendar` creates the
+configuration, a controller and a content partial:
 
 ```ruby
 # app/admin/calendar.rb
-ActiveAdmin.register_page "Calendar" do
+ActiveAdmin.configure_page "Calendar" do |config|
+end
+
+# app/controllers/admin/calendar_controller.rb
+class Admin::CalendarController < ActiveAdmin::PageController
 end
 ```
 
-and defining a partial:
+The page content goes in the partial:
 
 ```ruby
-# app/views/admin/calendar/_calendar.html.arb
+# app/views/admin/calendar/_content.html.arb
 table do
   thead do
     tr do
@@ -48,23 +53,22 @@ See the [Menu](2-resource-customization.md#customize-the-menu) documentation.
 ## Customize the breadcrumbs
 
 ```ruby
-ActiveAdmin.register_page "Calendar" do
-  breadcrumb do
-    ['admin', 'calendar']
-  end
+ActiveAdmin.configure_page "Calendar" do |config|
+  config.breadcrumb = proc { ['admin', 'calendar'] }
 end
 ```
 
 ## Customize the Namespace
 
-We use the `admin` namespace by default, but you can use anything:
+We use the `admin` namespace by default, but you can use anything. The
+controller's module must match the namespace:
 
 ```ruby
-# Available at /today/calendar
-ActiveAdmin.register_page "Calendar", namespace: :today
+# Available at /today/calendar, served by Today::CalendarController
+ActiveAdmin.configure_page "Calendar", namespace: :today
 
-# Available at /calendar
-ActiveAdmin.register_page "Calendar", namespace: false
+# Available at /calendar, served by CalendarController
+ActiveAdmin.configure_page "Calendar", namespace: false
 ```
 
 ## Belongs To
@@ -73,7 +77,7 @@ To nest the page within another resource, you can use the `belongs_to` method:
 
 ```ruby
 ActiveAdmin.configure_resource Project
-ActiveAdmin.register_page "Status" do
+ActiveAdmin.configure_page "Status" do |config|
   config.belongs_to :project
 end
 ```
@@ -99,8 +103,7 @@ end
 
 ## Add a Page Action
 
-Page actions are custom controller actions (which mirror the resource DSL for
-the same feature).
+Page actions are custom controller actions with a route of their own.
 
 ```ruby
 # admin/calendar.rb
@@ -140,7 +143,7 @@ See also the [Custom Actions](8-custom-actions.md#http-verbs) example.
 You can use custom parameter instead of id
 
 ```ruby
-ActiveAdmin.register User do
+ActiveAdmin.configure_resource User do |config|
   config.finder = :find_by_name!
 end
 ```

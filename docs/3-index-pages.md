@@ -22,6 +22,10 @@ Built in, Active Admin has the following index renderers:
 All index pages also support scopes, filters, pagination, action items, and
 sidebar sections.
 
+Examples on this page that use `index` blocks use the
+[registration DSL](15-registration-dsl.md), which also lists their
+equivalents without the DSL.
+
 ## Multiple Index Pages
 
 Sometime you may want more than one index page for a resource to represent

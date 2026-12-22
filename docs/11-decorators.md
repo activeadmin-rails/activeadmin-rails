@@ -60,7 +60,7 @@ ActiveAdmin.configure_resource Post do |config|
 end
 
 # app/views/admin/posts/_form.html.arb
-active_admin_form_for(resource) do |f|
+active_admin_form_for([:admin, resource]) do |f|
   # ...
 end
 ```
