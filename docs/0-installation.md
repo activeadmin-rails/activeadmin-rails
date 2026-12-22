@@ -72,7 +72,8 @@ To register an existing model with Active Admin:
 rails generate active_admin:resource MyModel
 ```
 
-This creates a file at `app/admin/my_model.rb` to set up the UI; refresh your
+This creates `app/admin/my_models.rb` to configure the UI and
+`app/controllers/admin/my_models_controller.rb`; refresh your
 browser to see it.
 
 # Upgrading

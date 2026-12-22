@@ -21,7 +21,7 @@ ActiveAdmin.configure_resource Post do |config|
 end
 ```
 
-TODO: and an empty `app/controllers/admin/posts_controller.rb` file like so:
+and an empty `app/controllers/admin/posts_controller.rb` file like so:
 
 ```ruby
 class Admin::PostsController < ActiveAdmin::ResourceController

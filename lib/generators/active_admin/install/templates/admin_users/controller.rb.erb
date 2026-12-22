@@ -1,0 +1,5 @@
+class Admin::<%= @user_controller_name %> < ActiveAdmin::ResourceController
+  def permitted_attr_names
+    [:email, :password, :password_confirmation]
+  end
+end
