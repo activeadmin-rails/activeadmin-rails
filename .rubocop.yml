@@ -1,24 +1,31 @@
 ---
 
+inherit_mode:
+  merge:
+    - Include
+
 AllCops:
   DisabledByDefault: true
-  TargetRubyVersion: 2.3
+  TargetRubyVersion: 3.2
 
   Exclude:
-    - spec/rails/**/*
+    - .git/**/*
     - gemfiles/vendor/bundle/**/*
+    - node_modules/**/*
+    - spec/rails/**/*
+    - tmp/**/*
+    - vendor/**/*
 
   Include:
-    - "**/*.rake"
-    - "**/Gemfile"
     - "gemfiles/*.gemfile"
-    - "**/Rakefile"
 
   DisplayCopNames: true
 
   StyleGuideCopsOnly: false
 
-Lint/EndAlignment:
+  SuggestExtensions: false
+
+Layout/EndAlignment:
   Enabled: true
 
 Layout/AccessModifierIndentation:
@@ -54,21 +61,22 @@ Layout/IndentationConsistency:
 Layout/IndentationWidth:
   Enabled: true
 
-Naming/PredicateName:
+Naming/PredicatePrefix:
   Enabled: true
 
-  NamePrefixBlacklist:
+  ForbiddenPrefixes:
     - is_
     - have_
 
-  NameWhitelist:
+  AllowedMethods:
     - has_many
     - has_many_actions
+    - has_scope
 
 Style/TrailingCommaInArguments:
   Enabled: true
 
-Layout/TrailingBlankLines:
+Layout/TrailingEmptyLines:
   Enabled: true
 
 Layout/TrailingWhitespace:
