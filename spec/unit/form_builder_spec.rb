@@ -655,7 +655,7 @@ RSpec.describe ActiveAdmin::FormBuilder do
           expect(body).to have_selector("input[name='category[posts_attributes][#{child_num}][_destroy]']")
         end
 
-        it "should have a check box with 'Remove' as its label" do
+        it "should have a check box with 'Delete' as its label" do
           expect(body).to have_selector("label[for=category_posts_attributes_#{child_num}__destroy]", text: "Delete")
         end
 
@@ -673,8 +673,8 @@ RSpec.describe ActiveAdmin::FormBuilder do
           expect(body).not_to have_selector("input[name='category[posts_attributes][#{child_num}][_destroy]']", visible: :all)
         end
 
-        it "should not have a check box with 'Remove' as its label" do
-          expect(body).not_to have_selector("label[for=category_posts_attributes_#{child_num}__destroy]", text: "Remove")
+        it "should not have a check box with 'Delete' as its label" do
+          expect(body).not_to have_selector("label[for=category_posts_attributes_#{child_num}__destroy]", text: "Delete")
         end
       end
 
