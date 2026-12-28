@@ -806,7 +806,8 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
 
     describe "sortable" do
-      # TODO: it doesn't make any sense to use your foreign key as something that's sortable (and therefore editable)
+      let(:titles) { body.all("input[name$='[title]']").map(&:value) }
+
       context "with a new post" do
         let :body do
           build_form({url: '/categories'}, Category.new) do |f|
@@ -818,26 +819,49 @@ RSpec.describe ActiveAdmin::FormBuilder do
         end
 
         it "shows the nested fields for unsaved records" do
-          expect(body).to have_selector("fieldset.inputs.has_many_fields")
+          expect(body).to have_selector("fieldset.inputs.has_many_fields", count: 1)
         end
 
+        it "adds a hidden input for the sortable attribute" do
+          expect(body).to have_selector("input[type=hidden][name='category[posts_attributes][0][position]']", count: 1, visible: :all)
+        end
+
+        it "adds a handle to move the record" do
+          expect(body).to have_selector("fieldset.has_many_fields li.handle", text: "Move", count: 1)
+        end
       end
 
-      context "with post returning nil for the sortable attribute" do
+      context "with posts out of order" do
         let :body do
           build_form({url: '/categories'}, Category.new) do |f|
-            f.object.posts.build position: 3
-            f.object.posts.build
+            f.object.posts.build title: "Third", position: 3
+            f.object.posts.build title: "First", position: 1
+            f.object.posts.build title: "Second", position: 2
             f.has_many :posts, sortable: :position do |p|
               p.input :title
             end
           end
         end
 
-        it "shows the nested fields for unsaved records" do
-          expect(body).to have_selector("fieldset.inputs.has_many_fields")
+        it "sorts the nested fields by the sortable attribute" do
+          expect(titles).to eq %w(First Second Third)
+        end
+      end
+
+      context "with post returning nil for the sortable attribute" do
+        let :body do
+          build_form({url: '/categories'}, Category.new) do |f|
+            f.object.posts.build title: "Unpositioned"
+            f.object.posts.build title: "Positioned", position: 3
+            f.has_many :posts, sortable: :position do |p|
+              p.input :title
+            end
+          end
         end
 
+        it "shows the nested fields for the record without a value last" do
+          expect(titles).to eq %w(Positioned Unpositioned)
+        end
       end
 
       context "with existing and new posts" do
@@ -845,11 +869,11 @@ RSpec.describe ActiveAdmin::FormBuilder do
           Category.create name: 'Name'
         end
         let! :post do
-          category.posts.create
+          category.posts.create title: "Saved"
         end
         let :body do
           build_form({url: '/categories'}, category) do |f|
-            f.object.posts.build
+            f.object.posts.build title: "Unsaved"
             f.has_many :posts, sortable: :position do |p|
               p.input :title
             end
@@ -857,7 +881,7 @@ RSpec.describe ActiveAdmin::FormBuilder do
         end
 
         it "shows the nested fields for saved and unsaved records" do
-          expect(body).to have_selector("fieldset.inputs.has_many_fields")
+          expect(titles).to eq %w(Saved Unsaved)
         end
       end
 
