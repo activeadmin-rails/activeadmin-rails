@@ -1,5 +1,4 @@
 require 'rails_helper'
-require "rspec/mocks/standalone"
 
 RSpec.describe ActiveAdmin::FormBuilder do
   # Setup an ActionView::Base object which can be used for
@@ -43,7 +42,7 @@ RSpec.describe ActiveAdmin::FormBuilder do
     form = render_component({form_object: form_object, form_options: options, form_block: block}, helpers) do
       active_admin_form_for(assigns[:form_object], assigns[:form_options], &assigns[:form_block])
     end
-    html = form.render_in
+    form.render_in
   end
 
   def build_form(options = {}, form_object = Post.new, &block)
@@ -530,14 +529,10 @@ RSpec.describe ActiveAdmin::FormBuilder do
 
   context "with inputs component inside has_many" do
 
-    def user
-      u = User.new
-      u.profile = Profile.new(bio: 'bio')
-      u
-    end
+    let(:user) { User.new(profile: Profile.new(bio: 'bio')) }
 
     let :body do
-      author = user()
+      author = user
       build_form do |f|
         f.form_builder.instance_eval do
           @object.author = author
@@ -559,8 +554,10 @@ RSpec.describe ActiveAdmin::FormBuilder do
   end
 
   context "with a has_one relation on an author's profile" do
+    let(:user) { User.new }
+
     let :body do
-      author = user()
+      author = user
       build_form do |f|
         f.inputs do
           f.input :title
@@ -578,20 +575,17 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
 
     it "should see the button to add profile" do
-      def user
-        User.new
-      end
-      expect(body).to have_selector("a[contains(data-html,'post[author_attributes][profile_attributes][bio]')]")
+      link = body.find("a.has_many_add", text: "Add New Profile")
+      expect(Capybara.string(link[:'data-html'])).to have_selector("textarea[name='post[author_attributes][profile_attributes][bio]']")
     end
 
-    it "should see the profile fields for an existing profile" do
-      def user
-        u = User.new
-        u.profile = Profile.new
-        u
+    context "with an existing profile" do
+      let(:user) { User.new(profile: Profile.new) }
+
+      it "should see the profile fields" do
+        expect(body).to have_selector("[id='post_author_attributes_profile_attributes_bio']", count: 1)
+        expect(body).to have_selector("textarea[name='post[author_attributes][profile_attributes][bio]']")
       end
-      expect(body).to have_selector("[id='post_author_attributes_profile_attributes_bio']", count: 1)
-      expect(body).to have_selector("textarea[name='post[author_attributes][profile_attributes][bio]']")
     end
   end
 
@@ -795,7 +789,7 @@ RSpec.describe ActiveAdmin::FormBuilder do
         expect(body).to have_selector("label", text: "Title 1")
       end
 
-      it "should add a custom header" do
+      it "should use the model name as the header" do
         expect(body).to have_selector("h3", text: "Post")
       end
     end
