@@ -65,9 +65,9 @@ module ActiveAdmin
             form_builder.already_in_an_inputs_block = true
             content = nil
             buffer = form_builder.template.with_output_buffer { content = block.call }
-            content = buffer.to_s if buffer.present?
+            buffer.presence&.to_s || content
+          ensure
             form_builder.already_in_an_inputs_block = wrap_it
-            content
           end
           insert_tag(SemanticInputsProxy, form_builder, *args, &wrapped_block)
         else

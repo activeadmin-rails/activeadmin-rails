@@ -1163,6 +1163,35 @@ RSpec.describe ActiveAdmin::FormBuilder do
       end
     end
 
+    it "should not wrap has_many in an li after an inputs block failed" do
+      body = build_form({url: '/categories'}, Category.new) do |f|
+        begin
+          f.inputs { raise ArgumentError }
+        rescue ArgumentError
+        end
+        f.has_many(:posts) { |p| p.input :title }
+      end
+
+      expect(body).to have_selector("form > div.has_many_container", count: 1)
+      expect(body).not_to have_selector("li.has_many_container")
+    end
+
+    it "should not wrap has_many in an li after another one failed" do
+      post = Post.new { |p| p.taggings.build }
+      body = build_form({url: '/categories'}, Category.new) do |f|
+        f.semantic_fields_for :posts, post do |p|
+          begin
+            p.has_many(:taggings) { |_| raise ArgumentError }
+          rescue ArgumentError
+          end
+          p.has_many(:taggings) { |t| t.input :position }
+        end
+      end
+
+      expect(body).to have_selector("div.has_many_container.taggings", count: 1)
+      expect(body).not_to have_selector("li.has_many_container.taggings")
+    end
+
     it "should render the block if it returns nil" do
       body = build_form({url: '/categories'}, Category.new) do |f|
         f.object.posts.build

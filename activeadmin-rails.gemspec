@@ -25,7 +25,7 @@ Gem::Specification.new do |s|
   s.required_ruby_version = '>= 3.3'
 
   s.add_dependency 'activeadmin-dsl', ActiveAdmin::VERSION
-  s.add_dependency 'arbo'
+  s.add_dependency 'arbo', '>= 1.3.2'
   s.add_dependency 'csv'
   s.add_dependency 'formtastic', '>= 6.0'
   s.add_dependency 'formtastic_i18n'

@@ -184,11 +184,9 @@ module ActiveAdmin
     def without_wrapper
       is_being_wrapped = already_in_an_inputs_block
       self.already_in_an_inputs_block = false
-
-      html = yield
-
+      yield
+    ensure
       self.already_in_an_inputs_block = is_being_wrapped
-      html
     end
 
     # Capture the ADD JS
