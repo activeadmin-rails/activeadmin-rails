@@ -185,7 +185,10 @@ RSpec.describe ActiveAdmin::FormBuilder do
 
       %w(show edit update).each do |action_name|
         it "doesn't generate create another checkbox on #{action_name} page" do
-          is_expected.not_to have_selector("[name=create_another]", count: 1)
+          allow(helpers).to receive(:action_name) { action_name }
+          allow(helpers).to receive(:active_admin_config) { instance_double(ActiveAdmin::Resource, create_another: true) }
+
+          is_expected.not_to have_selector("[name=create_another]")
         end
       end
     end
