@@ -8,7 +8,7 @@ RSpec.describe ActiveAdmin::ViewHelpers::FormHelper do
     let(:default_options) { { builder: ActiveAdmin::FormBuilder } }
 
     it 'calls semantic_form_for with the ActiveAdmin form builder' do
-      expect(view).to receive(:semantic_form_for).with(resource, { builder: ActiveAdmin::FormBuilder })
+      expect(view).to receive(:semantic_form_for).with(resource, { builder: ActiveAdmin::FormBuilder }).and_return('<form></form>')
       view.active_admin_form_for(resource)
     end
 
@@ -16,7 +16,7 @@ RSpec.describe ActiveAdmin::ViewHelpers::FormHelper do
       # We can't use a stub here because options gets marshalled, and a new
       # instance built. Any constant will work.
       custom_builder = Object
-      expect(view).to receive(:semantic_form_for).with(resource, { builder: custom_builder })
+      expect(view).to receive(:semantic_form_for).with(resource, { builder: custom_builder }).and_return('<form></form>')
       view.active_admin_form_for(resource, builder: custom_builder)
     end
 

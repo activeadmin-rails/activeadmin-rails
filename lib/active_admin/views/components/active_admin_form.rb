@@ -1,12 +1,6 @@
 module ActiveAdmin
   module Views
     class FormtasticProxy < ::Arbo::Rails::Forms::FormBuilderProxy
-      def split_string_on(string, match)
-        return "" unless string && match
-        part_1 = string.split(Regexp.new("#{match}\\z")).first
-        [part_1, match]
-      end
-
       def opening_tag
         @opening_tag || ""
       end
@@ -48,7 +42,8 @@ module ActiveAdmin
           f.arbo_root = true if f.respond_to?(:arbo_root=)
         end
 
-        @opening_tag, @closing_tag = split_string_on(form_string, "</form>")
+        @closing_tag = "</form>"
+        @opening_tag = form_string.delete_suffix(@closing_tag)
         instance_eval(&block) if block_given?
 
         # Rails sets multipart automatically if a file field is present,
