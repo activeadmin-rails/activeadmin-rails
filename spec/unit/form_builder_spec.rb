@@ -191,6 +191,22 @@ RSpec.describe ActiveAdmin::FormBuilder do
           is_expected.not_to have_selector("[name=create_another]")
         end
       end
+
+      it "doesn't generate create another checkbox without an active_admin_config" do
+        allow(helpers).to receive(:action_name) { "new" }
+
+        is_expected.to have_selector("[type=submit]", count: 1)
+        is_expected.not_to have_selector("[name=create_another]")
+      end
+
+      it "doesn't generate create another checkbox on a custom page" do
+        page = ActiveAdmin::Page.new(ActiveAdmin.application.namespace(:admin), "Custom", {})
+        allow(helpers).to receive(:action_name) { "new" }
+        allow(helpers).to receive(:active_admin_config) { page }
+
+        is_expected.to have_selector("[type=submit]", count: 1)
+        is_expected.not_to have_selector("[name=create_another]")
+      end
     end
 
     it "should generate one button create another checkbox and a cancel link" do
