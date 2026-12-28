@@ -547,7 +547,7 @@ RSpec.describe ActiveAdmin::FormBuilder do
 
       describe "with namespaced model" do
         it "should set an HTML-id valid placeholder" do
-          allow(Post).to receive(:name).and_return "ActiveAdmin::Post"
+          allow(Post).to receive(:model_name).and_return ActiveModel::Name.new(Post, nil, "ActiveAdmin::Post")
           link = body.find('.has_many_container > a.button.has_many_add')
           expect(link[:'data-placeholder']).to match valid_html_id
         end
