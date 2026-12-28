@@ -64,6 +64,7 @@ module ActiveAdmin
           insert_tag(SemanticInputsProxy, form_builder, *args, &wrapped_block)
         else
           # Set except option to prevent sensitive fields from being shown in forms by default.
+          # ActiveAdmin::FormBuilder does this too, but a custom :builder might not.
           opts = args.extract_options!
           except = Array.wrap(opts[:except]) + ActiveAdmin.application.filter_attributes
 

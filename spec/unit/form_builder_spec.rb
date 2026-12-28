@@ -320,6 +320,42 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
   end
 
+  context "with nested inputs for all attributes" do
+    let(:post) { Post.new author: User.new(encrypted_password: "secret-hash") }
+
+    shared_examples "nested inputs without sensitive attributes" do
+      it "should leave out sensitive attributes" do
+        expect(body).to have_selector("[name$='[first_name]']", count: 1)
+        expect(body).not_to have_selector("[name$='[encrypted_password]']", visible: :all)
+        expect(body.native.to_html).not_to include("encrypted_password", "secret-hash")
+      end
+    end
+
+    context "using inputs for" do
+      let(:body) { build_form({}, post) { |f| f.inputs for: :author } }
+
+      include_examples "nested inputs without sensitive attributes"
+    end
+
+    context "using semantic_fields_for" do
+      let(:body) { build_form({}, post) { |f| f.semantic_fields_for(:author) { |a| a.inputs } } }
+
+      include_examples "nested inputs without sensitive attributes"
+    end
+
+    context "using has_many" do
+      let(:body) { build_form({}, post) { |f| f.has_many(:author, new_record: false) { |a| a.inputs } } }
+
+      include_examples "nested inputs without sensitive attributes"
+    end
+
+    it "should render a sensitive attribute that is listed" do
+      body = build_form({}, post) { |f| f.semantic_fields_for(:author) { |a| a.inputs :encrypted_password } }
+
+      expect(body).to have_selector("[name='post[author_attributes][encrypted_password]']", count: 1)
+    end
+  end
+
   context "with semantic fields for" do
     let :body do
       build_form do |f|

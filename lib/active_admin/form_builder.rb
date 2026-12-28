@@ -39,7 +39,8 @@ module ActiveAdmin
     def inputs(*args, &block)
       # Formtastic sets :parent on nested inputs that it concatenates itself.
       concatenated = args.last.is_a?(Hash) && args.last.key?(:parent)
-      html = super
+      args = except_sensitive_attributes(args) unless block
+      html = super(*args, &block)
       concatenated ? html : concat_output(html)
     end
 
@@ -57,6 +58,13 @@ module ActiveAdmin
     end
 
     private
+
+    # Prevents sensitive fields from being shown in forms by default.
+    def except_sensitive_attributes(args)
+      options = args.extract_options!
+      except = Array.wrap(options[:except]) + ActiveAdmin.application.filter_attributes
+      args << options.merge(except: except)
+    end
 
     def concat_output(html)
       template.concat(html) if concat_output?
