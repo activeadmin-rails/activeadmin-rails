@@ -285,6 +285,41 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
   end
 
+  context "with inputs except some attributes" do
+    it "should accept a single attribute" do
+      body = build_form { |f| f.inputs except: :title }
+
+      expect(body).not_to have_selector("[name='post[title]']")
+      expect(body).to have_selector("[name='post[body]']")
+    end
+
+    it "should accept a list of attributes without changing it" do
+      attributes = [:title, :body]
+      body = build_form { |f| f.inputs except: attributes }
+
+      expect(body).not_to have_selector("[name='post[title]']")
+      expect(body).not_to have_selector("[name='post[body]']")
+      expect(body).to have_selector("[name='post[position]']")
+      expect(attributes).to eq [:title, :body]
+    end
+
+    it "should not change the options" do
+      options = { except: [:title].freeze }.freeze
+      body = build_form { |f| f.inputs options }
+
+      expect(body).not_to have_selector("[name='post[title]']")
+      expect(body).to have_selector("[name='post[body]']")
+    end
+
+    it "should still leave out sensitive attributes" do
+      body = build_form({ url: "/users" }, User.new) { |f| f.inputs except: :age }
+
+      expect(body).to have_selector("[name='user[first_name]']")
+      expect(body).not_to have_selector("[name='user[age]']")
+      expect(body).not_to have_selector("[name='user[encrypted_password]']")
+    end
+  end
+
   context "with semantic fields for" do
     let :body do
       build_form do |f|
