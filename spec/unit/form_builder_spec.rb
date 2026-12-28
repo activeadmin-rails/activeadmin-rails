@@ -766,6 +766,21 @@ RSpec.describe ActiveAdmin::FormBuilder do
       end
     end
 
+    describe "with HTML characters in a label" do
+      let :body do
+        build_form({url: '/categories'}, Category.new) do |f|
+          f.has_many :posts do |p|
+            p.input :title, label: 'Use "<br>" & more'
+          end
+        end
+      end
+
+      it "should escape them once in the form for new records" do
+        link = body.find('a.has_many_add')
+        expect(Capybara.string(link[:'data-html'])).to have_selector("label", text: 'Use "<br>" & more')
+      end
+    end
+
     describe "with complex block" do
       let :body do
         build_form({url: '/categories'}, Category.new) do |f|
@@ -1075,6 +1090,21 @@ RSpec.describe ActiveAdmin::FormBuilder do
 
         it "shows the nested fields for saved and unsaved records" do
           expect(titles).to eq %w(Saved Unsaved)
+        end
+      end
+
+      context "without sortable set" do
+        let :body do
+          build_form({url: '/categories'}, Category.new) do |f|
+            f.has_many :posts do |p|
+              p.input :title
+            end
+          end
+        end
+
+        it "does not set the data attributes" do
+          expect(body).to have_selector("div.has_many_container")
+          expect(body).to have_no_selector("[data-sortable], [data-sortable-start]")
         end
       end
 

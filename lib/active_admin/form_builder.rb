@@ -138,14 +138,12 @@ module ActiveAdmin
       form_builder.concat_output = true
       index = parent && form_builder.send(:parent_child_index, parent)
       template.concat template.capture { yield(form_builder, index) }
-      template.concat has_many_actions(form_builder, "".html_safe)
+      has_many_actions(form_builder)
     end
 
-    def has_many_actions(form_builder, contents)
+    def has_many_actions(form_builder)
       if form_builder.object.new_record?
-        contents << template.content_tag(:li) do
-          template.link_to I18n.t('active_admin.has_many_remove'), "#", class: 'button has_many_remove'
-        end
+        template.concat template.content_tag(:li, remove_link)
       elsif allow_destroy?(form_builder.object)
         form_builder.input(:_destroy, as: :boolean,
                             wrapper_html: {class: 'has_many_delete'},
@@ -154,13 +152,12 @@ module ActiveAdmin
 
       if sortable_column
         form_builder.input sortable_column, as: :hidden
-
-        contents << template.content_tag(:li, class: 'handle') do
-          I18n.t('active_admin.move')
-        end
+        template.concat template.content_tag(:li, I18n.t('active_admin.move'), class: 'handle')
       end
+    end
 
-      contents
+    def remove_link
+      template.link_to I18n.t('active_admin.has_many_remove'), "#", class: 'button has_many_remove'
     end
 
     def allow_destroy?(form_object)
@@ -202,7 +199,7 @@ module ActiveAdmin
       text = new_record.is_a?(String) ? new_record : I18n.t('active_admin.has_many_new', model: assoc_name.human)
 
       template.link_to text, '#', class: "button has_many_add", data: {
-        html: CGI.escapeHTML(html).html_safe, placeholder: placeholder
+        html: html.to_str, placeholder: placeholder
       }
     end
 
@@ -211,7 +208,7 @@ module ActiveAdmin
                            html,
                            class: "has_many_container #{assoc}",
                            'data-sortable' => sortable_column,
-                           'data-sortable-start' => sortable_start)
+                           'data-sortable-start' => (sortable_start if sortable_column))
     end
   end
 end
