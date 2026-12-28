@@ -19,6 +19,39 @@ RSpec.describe ActiveAdmin::ViewHelpers::FormHelper do
       expect(view).to receive(:semantic_form_for).with(resource, { builder: custom_builder })
       view.active_admin_form_for(resource, builder: custom_builder)
     end
+
+    context 'in an ERB template' do
+      let(:category) { Category.new { |c| c.posts.build } }
+
+      def render_form(resource, body)
+        allow(view).to receive(:protect_against_forgery?) { false }
+        template = "<%= active_admin_form_for(resource, url: '/') do |f| #{body} end %>"
+        Capybara.string view.render(inline: template, locals: { resource: resource })
+      end
+
+      it 'renders an input following an inputs block once, inside the form' do
+        html = render_form Post.new, 'f.inputs { f.input :title }; f.input :body'
+
+        expect(html).to have_selector('input[name="post[title]"]', count: 1)
+        expect(html).to have_selector('textarea', count: 1)
+        expect(html).to have_selector('form textarea[name="post[body]"]', count: 1)
+      end
+
+      it 'renders has_many once, inside the form' do
+        html = render_form category, 'f.has_many(:posts) { |p| p.input :title; p.input :body }'
+
+        expect(html).to have_selector('.has_many_container', count: 1)
+        expect(html).to have_selector('form > .has_many_container input[name="category[posts_attributes][0][title]"]', count: 1)
+        expect(html).to have_selector('form > .has_many_container textarea[name="category[posts_attributes][0][body]"]', count: 1)
+      end
+
+      it 'renders an input following has_many once, inside the form' do
+        html = render_form category, 'f.has_many(:posts) { |p| p.input :title }; f.input :name'
+
+        expect(html).to have_selector('input[name="category[name]"]', count: 1)
+        expect(html).to have_selector('form > li > input[name="category[name]"]', count: 1)
+      end
+    end
   end
 
   describe ".hidden_field_tags_for" do

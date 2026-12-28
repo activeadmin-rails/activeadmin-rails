@@ -37,6 +37,7 @@ module ActiveAdmin
         options[:builder] ||= ActiveAdmin::FormBuilder
         form_string = helpers.semantic_form_for(resource, options) do |f|
           @form_builder = f
+          f.arbo_root = true if f.respond_to?(:arbo_root=)
         end
 
         @opening_tag, @closing_tag = split_string_on(form_string, "</form>")
@@ -50,16 +51,13 @@ module ActiveAdmin
       end
 
       def inputs(*args, &block)
-        if block_given?
-          form_builder.template.assigns[:has_many_block] = true
-        end
         if block_given? && block.arity == 0
           wrapped_block = proc do
             wrap_it = form_builder.already_in_an_inputs_block ? true : false
             form_builder.already_in_an_inputs_block = true
-            content = form_builder.template.capture do
-              block.call
-            end
+            content = nil
+            buffer = form_builder.template.with_output_buffer { content = block.call }
+            content = buffer.to_s if buffer.present?
             form_builder.already_in_an_inputs_block = wrap_it
             content
           end

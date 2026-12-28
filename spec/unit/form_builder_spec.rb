@@ -305,6 +305,47 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
   end
 
+  context "with semantic fields for after an inputs block" do
+    def build_author_form(&block)
+      build_form({}, Post.new(author: User.new)) do |f|
+        f.inputs { f.input :title }
+        f.semantic_fields_for :author, &block
+      end
+    end
+
+    let(:first_name) { "input[name='post[author_attributes][first_name]']" }
+    let(:last_name) { "input[name='post[author_attributes][last_name]']" }
+
+    it "should wrap nested inputs in a fieldset" do
+      body = build_author_form { |author| author.inputs :first_name, :last_name }
+
+      expect(body).to have_selector("fieldset", count: 2)
+      expect(body).to have_selector("fieldset > ol > li > #{first_name}", count: 1)
+      expect(body).to have_selector("fieldset > ol > li > #{last_name}", count: 1)
+    end
+
+    it "should render every nested input" do
+      body = build_author_form do |author|
+        author.input :first_name
+        author.input :last_name
+      end
+
+      expect(body).to have_selector(first_name, count: 1)
+      expect(body).to have_selector(last_name, count: 1)
+    end
+
+    it "should render every nested fieldset" do
+      body = build_author_form do |author|
+        author.inputs("First") { author.input :first_name }
+        author.inputs :last_name
+      end
+
+      expect(body).to have_selector("fieldset", count: 3)
+      expect(body).to have_selector("fieldset > ol > li > #{first_name}", count: 1)
+      expect(body).to have_selector("fieldset > ol > li > #{last_name}", count: 1)
+    end
+  end
+
   context "with collection inputs" do
     before do
       User.create first_name: "John", last_name: "Doe"

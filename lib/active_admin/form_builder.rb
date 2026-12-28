@@ -1,17 +1,5 @@
-# Provides an intuitive way to build has_many associated records in the same form.
-module Formtastic
-  module Inputs
-    module Base
-      def input_wrapping(&block)
-        html = super
-        template.concat(html) if template.output_buffer && template.assigns[:has_many_block]
-        html
-      end
-    end
-  end
-end
-
 module ActiveAdmin
+  # Provides an intuitive way to build has_many associated records in the same form.
   class FormBuilder < ::Formtastic::FormBuilder
 
     self.input_namespaces = [::Object, ::ActiveAdmin::Inputs, ::Formtastic::Inputs]
@@ -28,8 +16,51 @@ module ActiveAdmin
 
     attr_accessor :already_in_an_inputs_block
 
+    # Set on the root builder of an Arbo form, which adds the returned HTML to
+    # the Arbo tree itself.
+    attr_accessor :arbo_root
+
+    # Set to also add the returned HTML to the template's output buffer.
+    attr_writer :concat_output
+
+    # Builders nested in an Arbo form are yielded to blocks captured by the
+    # template, where only the last return value would otherwise be rendered.
+    def concat_output?
+      return true if @concat_output
+
+      parent = options[:parent_builder]
+      parent.is_a?(FormBuilder) && (parent.arbo_root || parent.concat_output?)
+    end
+
+    def input(*)
+      concat_output(super)
+    end
+
+    def inputs(*args, &block)
+      # Formtastic sets :parent on nested inputs that it concatenates itself.
+      concatenated = args.last.is_a?(Hash) && args.last.key?(:parent)
+      html = super
+      concatenated ? html : concat_output(html)
+    end
+
     def has_many(assoc, options = {}, &block)
-      HasManyBuilder.new(self, assoc, options).render(&block)
+      concat_output HasManyBuilder.new(self, assoc, options).render(&block)
+    end
+
+    protected
+
+    # The inputs are rendered as part of the returned fieldset.
+    def fieldset_contents_from_column_list(columns)
+      contents = nil
+      template.with_output_buffer { contents = super(columns) }
+      contents
+    end
+
+    private
+
+    def concat_output(html)
+      template.concat(html) if concat_output?
+      html
     end
   end
 
@@ -57,10 +88,8 @@ module ActiveAdmin
     def render(&block)
       html = "".html_safe
       html << template.content_tag(:h3) { heading } if heading.present?
-      html << template.capture { content_has_many(&block) }
-      html = wrap_div_or_li(html)
-      template.concat(html) if template.output_buffer
-      html
+      template.with_output_buffer { html << content_has_many(&block) }
+      wrap_div_or_li(html)
     end
 
     protected
@@ -89,7 +118,6 @@ module ActiveAdmin
         render_has_many_form(form_builder, options[:parent], &block)
       end
 
-      template.assigns[:has_many_block] = true
       contents = without_wrapper { inputs(options, &form_block) }
       contents ||= "".html_safe
 
@@ -99,6 +127,7 @@ module ActiveAdmin
 
     # Renders the Formtastic inputs then appends ActiveAdmin delete and sort actions.
     def render_has_many_form(form_builder, parent, &block)
+      form_builder.concat_output = true
       index = parent && form_builder.send(:parent_child_index, parent)
       template.concat template.capture { yield(form_builder, index) }
       template.concat has_many_actions(form_builder, "".html_safe)
