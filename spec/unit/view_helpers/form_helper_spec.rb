@@ -54,6 +54,24 @@ RSpec.describe ActiveAdmin::ViewHelpers::FormHelper do
     end
   end
 
+  describe 'active_admin_form_for in an Arbo template' do
+    let(:view) { mock_action_view }
+
+    it 'renders elements following the form once' do
+      allow(view).to receive(:protect_against_forgery?) { false }
+      html = Capybara.string view.render(inline: <<-ARB, type: :arb)
+        active_admin_form_for(Post.new, url: '/') { |f| f.inputs { f.input :title } }
+        div 'After', class: 'after'
+        para 'Last', class: 'last'
+      ARB
+
+      expect(html).to have_selector('form', count: 1)
+      expect(html).to have_selector('form + div.after', count: 1)
+      expect(html).to have_selector('.after', count: 1)
+      expect(html).to have_selector('.last', count: 1)
+    end
+  end
+
   describe ".hidden_field_tags_for" do
     let(:view) { mock_action_view }
 
