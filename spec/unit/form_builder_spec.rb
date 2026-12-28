@@ -52,6 +52,17 @@ RSpec.describe ActiveAdmin::FormBuilder do
   end
 
   context "in general" do
+    it "should render the same elements with to_s as with render_in" do
+      form = render_component({}, helpers) do
+        active_admin_form_for(Post.new, url: "/posts") do |f|
+          f.inputs { f.input :title }
+          f.actions
+        end
+      end
+
+      expect(form.to_s.gsub(/\s+/, "")).to eq form.render_in.gsub(/\s+/, "")
+    end
+
     context "it without custom settings" do
       let :body do
         build_form do |f|
@@ -88,6 +99,76 @@ RSpec.describe ActiveAdmin::FormBuilder do
       it "should generate a fieldset with a custom attributes" do
         expect(body).to have_selector("fieldset[custom_attr='custom_attr']")
       end
+    end
+  end
+
+  context "with fieldset options" do
+    it "should escape attribute values" do
+      body = build_form { |f| f.inputs("data-note": 'a "quoted" <b>') { f.input :title } }
+
+      expect(body.find("fieldset.inputs")["data-note"]).to eq 'a "quoted" <b>'
+    end
+
+    it "should accept a list of classes and a data hash" do
+      body = build_form { |f| f.inputs(class: %w(one two), data: { note: "Text" }) { f.input :title } }
+
+      expect(body).to have_selector("fieldset.one.two[data-note='Text']")
+    end
+
+    it "should not render the except option as an attribute" do
+      body = build_form { |f| f.inputs(except: :body) { f.input :title } }
+
+      expect(body).not_to have_selector("fieldset[except]")
+    end
+
+    it "should not change the options" do
+      options = { name: "Details", class: "custom" }.freeze
+      body = build_form { |f| f.inputs(options) { f.input :title } }
+
+      expect(body).to have_selector("fieldset.custom > legend > span", text: "Details")
+    end
+
+    it "should use a title as the legend" do
+      body = build_form { |f| f.inputs(title: "Details") { f.input :title } }
+
+      expect(body).to have_selector("fieldset > legend > span", text: "Details")
+      expect(body).not_to have_selector("fieldset[title]")
+    end
+
+    it "should allow HTML in the legend" do
+      body = build_form { |f| f.inputs("Some <b>details</b>") { f.input :title } }
+
+      expect(body).to have_selector("fieldset > legend > span > b", text: "details")
+    end
+
+    [":details", "name: :details"].each do |arguments|
+      it "should use a symbol as the legend given `#{arguments}`" do
+        body = build_form { |f| eval "f.inputs(#{arguments}) { f.input :title }" }
+
+        expect(body).to have_selector("fieldset > legend > span", text: "details")
+        expect(body.find("fieldset > ol").text).not_to include "details"
+      end
+
+      it "should translate a symbol legend given `#{arguments}`" do
+        with_translation formtastic: { titles: { translated_details: "Translated" } } do
+          body = build_form { |f| eval "f.inputs(#{arguments.sub("details", "translated_details")}) { f.input :title }" }
+
+          expect(body).to have_selector("fieldset > legend > span", text: "Translated")
+        end
+      end
+    end
+
+    it "should render the options given to actions" do
+      body = build_form { |f| f.actions(class: "actions custom", id: "form_actions", name: "Finish") { f.action :submit } }
+
+      expect(body).to have_selector("fieldset#form_actions.actions.custom > ol > li.action", count: 1)
+      expect(body).to have_selector("fieldset#form_actions > legend > span", text: "Finish")
+    end
+
+    it "should render the options given to the default actions" do
+      body = build_form { |f| f.actions(id: "form_actions") }
+
+      expect(body).to have_selector("fieldset#form_actions.actions > ol > li.action", count: 1)
     end
   end
 
