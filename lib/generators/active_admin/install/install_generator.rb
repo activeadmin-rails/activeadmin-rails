@@ -18,10 +18,17 @@ module ActiveAdmin
 
       def setup_directory
         empty_directory "app/admin"
-        template 'dashboard.rb', 'app/admin/dashboard.rb'
+        copy_file 'dashboard/dashboard.rb', 'app/admin/dashboard.rb'
+        copy_file 'dashboard/dashboard_controller.rb', 'app/controllers/admin/dashboard_controller.rb'
+        copy_file 'dashboard/_content.html.arb', 'app/views/admin/dashboard/_content.html.arb'
         if options[:users].present?
           @user_class = name
-          template 'admin_users.rb.erb', "app/admin/#{name.underscore.pluralize}.rb"
+          users = name.underscore.tr('/', '_').pluralize
+          @user_controller_name = "#{users.camelize}Controller"
+          template 'admin_users/admin.rb.erb', "app/admin/#{users}.rb"
+          template 'admin_users/controller.rb.erb', "app/controllers/admin/#{users}_controller.rb"
+          copy_file 'admin_users/_index_as_table.html.arb', "app/views/admin/#{users}/_index_as_table.html.arb"
+          copy_file 'admin_users/_form.html.arb', "app/views/admin/#{users}/_form.html.arb"
         end
       end
 

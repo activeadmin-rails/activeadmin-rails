@@ -6,3 +6,5 @@ Example:
 
     This will create:
         app/admin/thing.rb
+        app/controllers/admin/thing_controller.rb
+        app/views/admin/thing/_content.html.arb

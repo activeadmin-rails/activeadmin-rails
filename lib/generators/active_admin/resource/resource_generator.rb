@@ -12,7 +12,18 @@ module ActiveAdmin
 
       def generate_config_file
         @boilerplate = ActiveAdmin::Generators::Boilerplate.new(class_name)
-        template "admin.rb.erb", "app/admin/#{file_path.tr('/', '_').pluralize}.rb"
+        template "admin.rb.erb", "app/admin/#{resources_path}.rb"
+      end
+
+      def generate_controller
+        @controller_name = "#{resources_path.camelize}Controller"
+        template "controller.rb.erb", "app/controllers/admin/#{resources_path}_controller.rb"
+      end
+
+      private
+
+      def resources_path
+        file_path.tr('/', '_').pluralize
       end
 
     end

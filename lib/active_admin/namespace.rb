@@ -270,9 +270,6 @@ module ActiveAdmin
 
         # Remove circular references
         resource.controller.active_admin_config = nil
-        if resource.is_a?(Resource) && resource.dsl
-          resource.dsl.run_registration_block { @config = nil }
-        end
       end
       @resources = ResourceCollection.new
     end
@@ -296,13 +293,20 @@ module ActiveAdmin
       config.controller.active_admin_config = config
     end
 
+    # Evaluates an ActiveAdmin.register block. Overridden by the registration DSL.
     def parse_registration_block(config, &block)
-      config.dsl = ResourceDSL.new(config)
-      config.dsl.run_registration_block(&block)
+      raise_registration_block_unsupported
     end
 
+    # Evaluates an ActiveAdmin.register_page block. Overridden by the registration DSL.
     def parse_page_registration_block(config, &block)
-      PageDSL.new(config).run_registration_block(&block)
+      raise_registration_block_unsupported
+    end
+
+    def raise_registration_block_unsupported
+      raise ActiveAdmin::DependencyError,
+            "Registration blocks require the activeadmin-dsl gem. " \
+            "Use configure_resource or configure_page instead."
     end
 
     class Store

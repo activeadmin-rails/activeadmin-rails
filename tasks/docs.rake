@@ -4,7 +4,7 @@ require 'yard/rake/yardoc_task'
 namespace :docs do
 
   YARD::Rake::YardocTask.new do |t|
-    t.files = ['lib/**/*.rb']
+    t.files = ['lib/**/*.rb', 'activeadmin-dsl/lib/**/*.rb']
     t.options = ['--no-output']
   end
 

@@ -195,6 +195,7 @@ gsub_file "config/database.yml", /storage\/(.+)\.sqlite3$/, 'db/\1.sqlite3'
 
 # Add our local Active Admin to the application
 gem 'activeadmin-rails', path: '../..'
+gem 'activeadmin-dsl', path: '../../activeadmin-dsl'
 gem 'devise', '~> 4.6'
 
 run 'bundle install'

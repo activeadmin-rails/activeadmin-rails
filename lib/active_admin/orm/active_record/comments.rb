@@ -1,6 +1,7 @@
 require 'active_admin/orm/active_record/comments/views'
 require 'active_admin/orm/active_record/comments/namespace_helper'
 require 'active_admin/orm/active_record/comments/resource_helper'
+require 'active_admin/orm/active_record/comments/controller'
 
 # Add the comments configuration
 ActiveAdmin::Application.inheritable_setting :comments,                   true
@@ -29,75 +30,34 @@ ActiveAdmin.autoload :Comment, 'active_admin/orm/active_record/comments/comment'
 # Walk through all the loaded namespaces after they're loaded
 ActiveAdmin.after_load do |app|
   app.namespaces.each do |namespace|
-    namespace.register ActiveAdmin::Comment, as: namespace.comments_registration_name do
-      actions :index, :show, :create, :destroy
+    config = namespace.register ActiveAdmin::Comment, as: namespace.comments_registration_name
 
-      menu namespace.comments ? namespace.comments_menu : false
+    config.controller.include ActiveAdmin::Comments::Controller
 
-      config.comments      = false # Don't allow comments on comments
-      config.batch_actions = false # The default destroy batch action isn't showing up anyway...
+    config.menu_item_options = namespace.comments ? namespace.comments_menu : false
 
-      scope :all, show_count: false
-      # Register a scope for every namespace that exists.
-      # The current namespace will be the default scope.
-      app.namespaces.map(&:name).each do |name|
-        scope name, default: namespace.name == name do |scope|
-          scope.where namespace: name.to_s
-        end
-      end
+    config.comments      = false # Don't allow comments on comments
+    config.batch_actions = false # The default destroy batch action isn't showing up anyway...
 
-      # Store the author and namespace
-      before_save do |comment|
-        comment.namespace = active_admin_config.namespace.name
-        comment.author    = current_active_admin_user
-      end
-
-      controller do
-        # Prevent N+1 queries
-        def scoped_collection
-          super.includes(:author, :resource)
-        end
-
-        # Redirect to the resource show page after comment creation
-        def create
-          create! do |success, failure|
-            success.html do
-              redirect_back fallback_location: active_admin_root
-            end
-            failure.html do
-              flash[:error] = I18n.t 'active_admin.comments.errors.empty_text'
-              redirect_back fallback_location: active_admin_root
-            end
-          end
-        end
-
-        def destroy
-          destroy! do |success, failure|
-            success.html do
-              if params[:return_to] == 'back'
-                redirect_back fallback_location: active_admin_root
-              else
-                redirect_to action: :index
-              end
-            end
-            failure.html do
-              redirect_back fallback_location: active_admin_root
-            end
-          end
-        end
-      end
-
-      permit_params :body, :namespace, :resource_id, :resource_type
-
-      index do
-        column I18n.t('active_admin.comments.resource_type'), :resource_type
-        column I18n.t('active_admin.comments.author_type'),   :author_type
-        column I18n.t('active_admin.comments.resource'),      :resource
-        column I18n.t('active_admin.comments.author'),        :author
-        column I18n.t('active_admin.comments.body'),          :body
-        column I18n.t('active_admin.comments.created_at'),    :created_at
-        actions
+    config.scope :all, show_count: false
+    # Register a scope for every namespace that exists.
+    # The current namespace will be the default scope.
+    app.namespaces.map(&:name).each do |name|
+      config.scope name, default: namespace.name == name do |scope|
+        scope.where namespace: name.to_s
       end
     end
+
+    config.permitted_attr_names = [:body, :namespace, :resource_id, :resource_type]
+
+    config.set_page_presenter :index, ActiveAdmin::PagePresenter.new(as: :table) {
+      column I18n.t('active_admin.comments.resource_type'), :resource_type
+      column I18n.t('active_admin.comments.author_type'),   :author_type
+      column I18n.t('active_admin.comments.resource'),      :resource
+      column I18n.t('active_admin.comments.author'),        :author
+      column I18n.t('active_admin.comments.body'),          :body
+      column I18n.t('active_admin.comments.created_at'),    :created_at
+      actions
+    }
   end
 end

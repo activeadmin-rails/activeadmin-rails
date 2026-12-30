@@ -1,0 +1,6 @@
+ActiveAdmin.configure_resource <%= @user_class %>, namespace: :admin do |config|
+  config.add_filter :email
+  config.add_filter :current_sign_in_at
+  config.add_filter :sign_in_count
+  config.add_filter :created_at
+end

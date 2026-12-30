@@ -48,14 +48,15 @@ active_admin_comments_for(resource)
 and
 
 ```ruby
-ActiveAdmin.register Book do
-  sidebar "Details", only: :show do
-    attributes_table_for book do
-      row :title
-      row :author
-      row :publisher
-      row('Published?') { |b| status_tag b.published? }
-    end
-  end
+ActiveAdmin.configure_resource Book do |config|
+  config.add_sidebar_section :details, only: :show
+end
+
+# app/views/admin/books/_details_sidebar.html.arb
+attributes_table_for resource do
+  row :title
+  row :author
+  row :publisher
+  row('Published?') { |b| status_tag b.published? }
 end
 ```

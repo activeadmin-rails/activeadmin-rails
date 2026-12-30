@@ -12,7 +12,8 @@ as well as an API for you to easily create your own. Note that if you override t
 default index, you must add `selectable_column` back for batch actions to be usable:
 
 ```ruby
-index do
+# app/views/admin/posts/_index_as_table.html.arb
+index_table_for(collection, default_table_options) do
   selectable_column
   # ...
 end
@@ -20,13 +21,17 @@ end
 
 ## Creating your own
 
-Use the `batch_action` DSL method to declare your own, eg:
+Use `config.add_batch_action` to declare your own, giving it a name and a
+title, eg:
 
 ```ruby
-ActiveAdmin.register Post do
-  batch_action :flag
+ActiveAdmin.configure_resource Post do |config|
+  config.add_batch_action :flag, "Flag"
+end
 ```
-and
+
+and define a `batch_action_<name>` method in the controller:
+
 ```ruby
 class Admin::PostsController < ActiveAdmin::ResourceController
   protected
@@ -60,8 +65,8 @@ ActiveAdmin.setup do |config|
   end
 end
 
-# app/admin/post.rb
-ActiveAdmin.register Post do
+# app/admin/posts.rb
+ActiveAdmin.configure_resource Post do |config|
 
   # Resource level:
   config.batch_actions = false
@@ -83,11 +88,11 @@ end
 
 ### Removal
 
-You can remove batch actions by simply passing false as the second parameter:
+You can remove a batch action by name:
 
 ```ruby
-ActiveAdmin.register Post do
-  batch_action :destroy, false
+ActiveAdmin.configure_resource Post do |config|
+  config.remove_batch_action :destroy
 end
 ```
 
@@ -97,10 +102,8 @@ You can control whether or not the batch action is available via the `:if`
 option, which is executed in the view context.
 
 ```ruby
-ActiveAdmin.register Post do
-  batch_action :flag, if: proc{ can? :flag, Post } do |ids|
-    # ...
-  end
+ActiveAdmin.configure_resource Post do |config|
+  config.add_batch_action :flag, "Flag", if: proc{ can? :flag, Post }
 end
 ```
 
@@ -109,10 +112,8 @@ end
 You can change the order of batch actions through the `:priority` option:
 
 ```ruby
-ActiveAdmin.register Post do
-  batch_action :destroy, priority: 1 do |ids|
-    # ...
-  end
+ActiveAdmin.configure_resource Post do |config|
+  config.add_batch_action :flag, "Flag", priority: 1
 end
 ```
 
@@ -121,10 +122,8 @@ end
 You can pass a custom string to prompt the user with:
 
 ```ruby
-ActiveAdmin.register Post do
-  batch_action :destroy, confirm: "Are you sure??" do |ids|
-    # ...
-  end
+ActiveAdmin.configure_resource Post do |config|
+  config.add_batch_action :flag, "Flag", confirm: "Are you sure??"
 end
 ```
 
@@ -134,15 +133,20 @@ If you want to capture input from the user as they perform a batch action,
 Active Admin has just the thing for you:
 
 ```ruby
-batch_action :flag, form: {
+config.add_batch_action :flag, "Flag", form: {
   type: %w[Offensive Spam Other],
   reason: :text,
   notes:  :textarea,
   hide:   :checkbox,
   date:   :datepicker
-} do |ids, inputs|
-  # inputs is a hash of all the form fields you requested
-  redirect_to collection_path, notice: [ids, inputs].to_s
+}
+
+class Admin::PostsController < ActiveAdmin::ResourceController
+  protected
+  def batch_action_flag(ids, inputs)
+    # inputs is a hash of all the form fields you requested
+    redirect_to collection_path, notice: [ids, inputs].to_s
+  end
 end
 ```
 
@@ -150,19 +154,13 @@ If you pass a nested array, it will behave just like Formtastic would, with the 
 element being the text displayed and the second element being the value.
 
 ```ruby
-batch_action :doit, form: {user: [['Jake',2], ['Mary',3]]} do |ids, inputs|
-  User.find(inputs[:user])
-  # ...
-end
+config.add_batch_action :doit, "Do it", form: {user: [['Jake',2], ['Mary',3]]}
 ```
 
 When you have dynamic form inputs you can pass a proc instead:
 
 ```ruby
-batch_action :doit, form: -> { {user: User.pluck(:name, :id)} } do |ids, inputs|
-  User.find(inputs[:user])
-  # ...
-end
+config.add_batch_action :doit, "Do it", form: -> { {user: User.pluck(:name, :id)} }
 ```
 
 Under the covers this is powered by the JS `ActiveAdmin.ModalDialog` which you
@@ -187,10 +185,8 @@ menu. It will lookup in `active_admin.batch_actions.labels.#{your_batch_action}`
 So this:
 
 ```ruby
-ActiveAdmin.register Post do
-  batch_action :publish do |ids|
-    # ...
-  end
+ActiveAdmin.configure_resource Post do |config|
+  config.add_batch_action :publish, "Publish"
 end
 ```
 
@@ -211,24 +207,24 @@ You can easily use `batch_action` in the other index views, *Grid*, *Block*,
 and *Blog*; however, these will require custom styling to fit your needs.
 
 ```ruby
-ActiveAdmin.register Post do
+ActiveAdmin.configure_resource Post do |config|
 
   # By default, the "Delete" batch action is provided
 
   # Index as Grid
-  index as: :grid do |post|
+  config.set_page_presenter :index, ActiveAdmin::PagePresenter.new(as: :grid) { |post|
     resource_selection_cell post
     h2 auto_link post
-  end
+  }
 
   # Index as Blog requires nothing special
 
   # Index as Block
-  index as: :block do |post|
+  config.set_page_presenter :index, ActiveAdmin::PagePresenter.new(as: :block) { |post|
     div for: post do
       resource_selection_cell post
     end
-  end
+  }
 
 end
 ```
