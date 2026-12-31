@@ -1,17 +1,5 @@
-# Provides an intuitive way to build has_many associated records in the same form.
-module Formtastic
-  module Inputs
-    module Base
-      def input_wrapping(&block)
-        html = super
-        template.concat(html) if template.output_buffer && template.assigns[:has_many_block]
-        html
-      end
-    end
-  end
-end
-
 module ActiveAdmin
+  # Provides an intuitive way to build has_many associated records in the same form.
   class FormBuilder < ::Formtastic::FormBuilder
 
     self.input_namespaces = [::Object, ::ActiveAdmin::Inputs, ::Formtastic::Inputs]
@@ -28,8 +16,59 @@ module ActiveAdmin
 
     attr_accessor :already_in_an_inputs_block
 
+    # Set on the root builder of an Arbo form, which adds the returned HTML to
+    # the Arbo tree itself.
+    attr_accessor :arbo_root
+
+    # Set to also add the returned HTML to the template's output buffer.
+    attr_writer :concat_output
+
+    # Builders nested in an Arbo form are yielded to blocks captured by the
+    # template, where only the last return value would otherwise be rendered.
+    def concat_output?
+      return true if @concat_output
+
+      parent = options[:parent_builder]
+      parent.is_a?(FormBuilder) && (parent.arbo_root || parent.concat_output?)
+    end
+
+    def input(*)
+      concat_output(super)
+    end
+
+    def inputs(*args, &block)
+      # Formtastic sets :parent on nested inputs that it concatenates itself.
+      concatenated = args.last.is_a?(Hash) && args.last.key?(:parent)
+      args = except_sensitive_attributes(args) unless block
+      html = super(*args, &block)
+      concatenated ? html : concat_output(html)
+    end
+
     def has_many(assoc, options = {}, &block)
-      HasManyBuilder.new(self, assoc, options).render(&block)
+      concat_output HasManyBuilder.new(self, assoc, options).render(&block)
+    end
+
+    protected
+
+    # The inputs are rendered as part of the returned fieldset.
+    def fieldset_contents_from_column_list(columns)
+      contents = nil
+      template.with_output_buffer { contents = super(columns) }
+      contents
+    end
+
+    private
+
+    # Prevents sensitive fields from being shown in forms by default.
+    def except_sensitive_attributes(args)
+      options = args.extract_options!
+      except = Array.wrap(options[:except]) + ActiveAdmin.application.filter_attributes
+      args << options.merge(except: except)
+    end
+
+    def concat_output(html)
+      template.concat(html) if concat_output?
+      html
     end
   end
 
@@ -57,10 +96,8 @@ module ActiveAdmin
     def render(&block)
       html = "".html_safe
       html << template.content_tag(:h3) { heading } if heading.present?
-      html << template.capture { content_has_many(&block) }
-      html = wrap_div_or_li(html)
-      template.concat(html) if template.output_buffer
-      html
+      template.with_output_buffer { html << content_has_many(&block) }
+      wrap_div_or_li(html)
     end
 
     protected
@@ -89,7 +126,6 @@ module ActiveAdmin
         render_has_many_form(form_builder, options[:parent], &block)
       end
 
-      template.assigns[:has_many_block] = true
       contents = without_wrapper { inputs(options, &form_block) }
       contents ||= "".html_safe
 
@@ -99,16 +135,15 @@ module ActiveAdmin
 
     # Renders the Formtastic inputs then appends ActiveAdmin delete and sort actions.
     def render_has_many_form(form_builder, parent, &block)
+      form_builder.concat_output = true
       index = parent && form_builder.send(:parent_child_index, parent)
       template.concat template.capture { yield(form_builder, index) }
-      template.concat has_many_actions(form_builder, "".html_safe)
+      has_many_actions(form_builder)
     end
 
-    def has_many_actions(form_builder, contents)
+    def has_many_actions(form_builder)
       if form_builder.object.new_record?
-        contents << template.content_tag(:li) do
-          template.link_to I18n.t('active_admin.has_many_remove'), "#", class: 'button has_many_remove'
-        end
+        template.concat template.content_tag(:li, remove_link)
       elsif allow_destroy?(form_builder.object)
         form_builder.input(:_destroy, as: :boolean,
                             wrapper_html: {class: 'has_many_delete'},
@@ -117,13 +152,12 @@ module ActiveAdmin
 
       if sortable_column
         form_builder.input sortable_column, as: :hidden
-
-        contents << template.content_tag(:li, class: 'handle') do
-          I18n.t('active_admin.move')
-        end
+        template.concat template.content_tag(:li, I18n.t('active_admin.move'), class: 'handle')
       end
+    end
 
-      contents
+    def remove_link
+      template.link_to I18n.t('active_admin.has_many_remove'), "#", class: 'button has_many_remove'
     end
 
     def allow_destroy?(form_object)
@@ -147,11 +181,9 @@ module ActiveAdmin
     def without_wrapper
       is_being_wrapped = already_in_an_inputs_block
       self.already_in_an_inputs_block = false
-
-      html = yield
-
+      yield
+    ensure
       self.already_in_an_inputs_block = is_being_wrapped
-      html
     end
 
     # Capture the ADD JS
@@ -167,7 +199,7 @@ module ActiveAdmin
       text = new_record.is_a?(String) ? new_record : I18n.t('active_admin.has_many_new', model: assoc_name.human)
 
       template.link_to text, '#', class: "button has_many_add", data: {
-        html: CGI.escapeHTML(html).html_safe, placeholder: placeholder
+        html: html.to_str, placeholder: placeholder
       }
     end
 
@@ -176,7 +208,7 @@ module ActiveAdmin
                            html,
                            class: "has_many_container #{assoc}",
                            'data-sortable' => sortable_column,
-                           'data-sortable-start' => sortable_start)
+                           'data-sortable-start' => (sortable_start if sortable_column))
     end
   end
 end

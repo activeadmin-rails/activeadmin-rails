@@ -1,5 +1,4 @@
 require 'rails_helper'
-require "rspec/mocks/standalone"
 
 RSpec.describe ActiveAdmin::FormBuilder do
   # Setup an ActionView::Base object which can be used for
@@ -43,7 +42,7 @@ RSpec.describe ActiveAdmin::FormBuilder do
     form = render_component({form_object: form_object, form_options: options, form_block: block}, helpers) do
       active_admin_form_for(assigns[:form_object], assigns[:form_options], &assigns[:form_block])
     end
-    html = form.render_in
+    form.render_in
   end
 
   def build_form(options = {}, form_object = Post.new, &block)
@@ -52,6 +51,17 @@ RSpec.describe ActiveAdmin::FormBuilder do
   end
 
   context "in general" do
+    it "should render the same elements with to_s as with render_in" do
+      form = render_component({}, helpers) do
+        active_admin_form_for(Post.new, url: "/posts") do |f|
+          f.inputs { f.input :title }
+          f.actions
+        end
+      end
+
+      expect(form.to_s.gsub(/\s+/, "")).to eq form.render_in.gsub(/\s+/, "")
+    end
+
     context "it without custom settings" do
       let :body do
         build_form do |f|
@@ -88,6 +98,76 @@ RSpec.describe ActiveAdmin::FormBuilder do
       it "should generate a fieldset with a custom attributes" do
         expect(body).to have_selector("fieldset[custom_attr='custom_attr']")
       end
+    end
+  end
+
+  context "with fieldset options" do
+    it "should escape attribute values" do
+      body = build_form { |f| f.inputs("data-note": 'a "quoted" <b>') { f.input :title } }
+
+      expect(body.find("fieldset.inputs")["data-note"]).to eq 'a "quoted" <b>'
+    end
+
+    it "should accept a list of classes and a data hash" do
+      body = build_form { |f| f.inputs(class: %w(one two), data: { note: "Text" }) { f.input :title } }
+
+      expect(body).to have_selector("fieldset.one.two[data-note='Text']")
+    end
+
+    it "should not render the except option as an attribute" do
+      body = build_form { |f| f.inputs(except: :body) { f.input :title } }
+
+      expect(body).not_to have_selector("fieldset[except]")
+    end
+
+    it "should not change the options" do
+      options = { name: "Details", class: "custom" }.freeze
+      body = build_form { |f| f.inputs(options) { f.input :title } }
+
+      expect(body).to have_selector("fieldset.custom > legend > span", text: "Details")
+    end
+
+    it "should use a title as the legend" do
+      body = build_form { |f| f.inputs(title: "Details") { f.input :title } }
+
+      expect(body).to have_selector("fieldset > legend > span", text: "Details")
+      expect(body).not_to have_selector("fieldset[title]")
+    end
+
+    it "should allow HTML in the legend" do
+      body = build_form { |f| f.inputs("Some <b>details</b>") { f.input :title } }
+
+      expect(body).to have_selector("fieldset > legend > span > b", text: "details")
+    end
+
+    [":details", "name: :details"].each do |arguments|
+      it "should use a symbol as the legend given `#{arguments}`" do
+        body = build_form { |f| eval "f.inputs(#{arguments}) { f.input :title }" }
+
+        expect(body).to have_selector("fieldset > legend > span", text: "details")
+        expect(body.find("fieldset > ol").text).not_to include "details"
+      end
+
+      it "should translate a symbol legend given `#{arguments}`" do
+        with_translation formtastic: { titles: { translated_details: "Translated" } } do
+          body = build_form { |f| eval "f.inputs(#{arguments.sub("details", "translated_details")}) { f.input :title }" }
+
+          expect(body).to have_selector("fieldset > legend > span", text: "Translated")
+        end
+      end
+    end
+
+    it "should render the options given to actions" do
+      body = build_form { |f| f.actions(class: "actions custom", id: "form_actions", name: "Finish") { f.action :submit } }
+
+      expect(body).to have_selector("fieldset#form_actions.actions.custom > ol > li.action", count: 1)
+      expect(body).to have_selector("fieldset#form_actions > legend > span", text: "Finish")
+    end
+
+    it "should render the options given to the default actions" do
+      body = build_form { |f| f.actions(id: "form_actions") }
+
+      expect(body).to have_selector("fieldset#form_actions.actions > ol > li.action", count: 1)
     end
   end
 
@@ -185,8 +265,27 @@ RSpec.describe ActiveAdmin::FormBuilder do
 
       %w(show edit update).each do |action_name|
         it "doesn't generate create another checkbox on #{action_name} page" do
-          is_expected.not_to have_selector("[name=create_another]", count: 1)
+          allow(helpers).to receive(:action_name) { action_name }
+          allow(helpers).to receive(:active_admin_config) { instance_double(ActiveAdmin::Resource, create_another: true) }
+
+          is_expected.not_to have_selector("[name=create_another]")
         end
+      end
+
+      it "doesn't generate create another checkbox without an active_admin_config" do
+        allow(helpers).to receive(:action_name) { "new" }
+
+        is_expected.to have_selector("[type=submit]", count: 1)
+        is_expected.not_to have_selector("[name=create_another]")
+      end
+
+      it "doesn't generate create another checkbox on a custom page" do
+        page = ActiveAdmin::Page.new(ActiveAdmin.application.namespace(:admin), "Custom", {})
+        allow(helpers).to receive(:action_name) { "new" }
+        allow(helpers).to receive(:active_admin_config) { page }
+
+        is_expected.to have_selector("[type=submit]", count: 1)
+        is_expected.not_to have_selector("[name=create_another]")
       end
     end
 
@@ -266,6 +365,77 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
   end
 
+  context "with inputs except some attributes" do
+    it "should accept a single attribute" do
+      body = build_form { |f| f.inputs except: :title }
+
+      expect(body).not_to have_selector("[name='post[title]']")
+      expect(body).to have_selector("[name='post[body]']")
+    end
+
+    it "should accept a list of attributes without changing it" do
+      attributes = [:title, :body]
+      body = build_form { |f| f.inputs except: attributes }
+
+      expect(body).not_to have_selector("[name='post[title]']")
+      expect(body).not_to have_selector("[name='post[body]']")
+      expect(body).to have_selector("[name='post[position]']")
+      expect(attributes).to eq [:title, :body]
+    end
+
+    it "should not change the options" do
+      options = { except: [:title].freeze }.freeze
+      body = build_form { |f| f.inputs options }
+
+      expect(body).not_to have_selector("[name='post[title]']")
+      expect(body).to have_selector("[name='post[body]']")
+    end
+
+    it "should still leave out sensitive attributes" do
+      body = build_form({ url: "/users" }, User.new) { |f| f.inputs except: :age }
+
+      expect(body).to have_selector("[name='user[first_name]']")
+      expect(body).not_to have_selector("[name='user[age]']")
+      expect(body).not_to have_selector("[name='user[encrypted_password]']")
+    end
+  end
+
+  context "with nested inputs for all attributes" do
+    let(:post) { Post.new author: User.new(encrypted_password: "secret-hash") }
+
+    shared_examples "nested inputs without sensitive attributes" do
+      it "should leave out sensitive attributes" do
+        expect(body).to have_selector("[name$='[first_name]']", count: 1)
+        expect(body).not_to have_selector("[name$='[encrypted_password]']", visible: :all)
+        expect(body.native.to_html).not_to include("encrypted_password", "secret-hash")
+      end
+    end
+
+    context "using inputs for" do
+      let(:body) { build_form({}, post) { |f| f.inputs for: :author } }
+
+      include_examples "nested inputs without sensitive attributes"
+    end
+
+    context "using semantic_fields_for" do
+      let(:body) { build_form({}, post) { |f| f.semantic_fields_for(:author) { |a| a.inputs } } }
+
+      include_examples "nested inputs without sensitive attributes"
+    end
+
+    context "using has_many" do
+      let(:body) { build_form({}, post) { |f| f.has_many(:author, new_record: false) { |a| a.inputs } } }
+
+      include_examples "nested inputs without sensitive attributes"
+    end
+
+    it "should render a sensitive attribute that is listed" do
+      body = build_form({}, post) { |f| f.semantic_fields_for(:author) { |a| a.inputs :encrypted_password } }
+
+      expect(body).to have_selector("[name='post[author_attributes][encrypted_password]']", count: 1)
+    end
+  end
+
   context "with semantic fields for" do
     let :body do
       build_form do |f|
@@ -283,6 +453,47 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
     it "should generate a nested text input once" do
       expect(body).to have_selector("[id=post_author_attributes_first_name_input]", count: 1)
+    end
+  end
+
+  context "with semantic fields for after an inputs block" do
+    def build_author_form(&block)
+      build_form({}, Post.new(author: User.new)) do |f|
+        f.inputs { f.input :title }
+        f.semantic_fields_for :author, &block
+      end
+    end
+
+    let(:first_name) { "input[name='post[author_attributes][first_name]']" }
+    let(:last_name) { "input[name='post[author_attributes][last_name]']" }
+
+    it "should wrap nested inputs in a fieldset" do
+      body = build_author_form { |author| author.inputs :first_name, :last_name }
+
+      expect(body).to have_selector("fieldset", count: 2)
+      expect(body).to have_selector("fieldset > ol > li > #{first_name}", count: 1)
+      expect(body).to have_selector("fieldset > ol > li > #{last_name}", count: 1)
+    end
+
+    it "should render every nested input" do
+      body = build_author_form do |author|
+        author.input :first_name
+        author.input :last_name
+      end
+
+      expect(body).to have_selector(first_name, count: 1)
+      expect(body).to have_selector(last_name, count: 1)
+    end
+
+    it "should render every nested fieldset" do
+      body = build_author_form do |author|
+        author.inputs("First") { author.input :first_name }
+        author.inputs :last_name
+      end
+
+      expect(body).to have_selector("fieldset", count: 3)
+      expect(body).to have_selector("fieldset > ol > li > #{first_name}", count: 1)
+      expect(body).to have_selector("fieldset > ol > li > #{last_name}", count: 1)
     end
   end
 
@@ -318,14 +529,10 @@ RSpec.describe ActiveAdmin::FormBuilder do
 
   context "with inputs component inside has_many" do
 
-    def user
-      u = User.new
-      u.profile = Profile.new(bio: 'bio')
-      u
-    end
+    let(:user) { User.new(profile: Profile.new(bio: 'bio')) }
 
     let :body do
-      author = user()
+      author = user
       build_form do |f|
         f.form_builder.instance_eval do
           @object.author = author
@@ -347,8 +554,10 @@ RSpec.describe ActiveAdmin::FormBuilder do
   end
 
   context "with a has_one relation on an author's profile" do
+    let(:user) { User.new }
+
     let :body do
-      author = user()
+      author = user
       build_form do |f|
         f.inputs do
           f.input :title
@@ -366,20 +575,17 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
 
     it "should see the button to add profile" do
-      def user
-        User.new
-      end
-      expect(body).to have_selector("a[contains(data-html,'post[author_attributes][profile_attributes][bio]')]")
+      link = body.find("a.has_many_add", text: "Add New Profile")
+      expect(Capybara.string(link[:'data-html'])).to have_selector("textarea[name='post[author_attributes][profile_attributes][bio]']")
     end
 
-    it "should see the profile fields for an existing profile" do
-      def user
-        u = User.new
-        u.profile = Profile.new
-        u
+    context "with an existing profile" do
+      let(:user) { User.new(profile: Profile.new) }
+
+      it "should see the profile fields" do
+        expect(body).to have_selector("[id='post_author_attributes_profile_attributes_bio']", count: 1)
+        expect(body).to have_selector("textarea[name='post[author_attributes][profile_attributes][bio]']")
       end
-      expect(body).to have_selector("[id='post_author_attributes_profile_attributes_bio']", count: 1)
-      expect(body).to have_selector("textarea[name='post[author_attributes][profile_attributes][bio]']")
     end
   end
 
@@ -547,10 +753,25 @@ RSpec.describe ActiveAdmin::FormBuilder do
 
       describe "with namespaced model" do
         it "should set an HTML-id valid placeholder" do
-          allow(Post).to receive(:name).and_return "ActiveAdmin::Post"
+          allow(Post).to receive(:model_name).and_return ActiveModel::Name.new(Post, nil, "ActiveAdmin::Post")
           link = body.find('.has_many_container > a.button.has_many_add')
           expect(link[:'data-placeholder']).to match valid_html_id
         end
+      end
+    end
+
+    describe "with HTML characters in a label" do
+      let :body do
+        build_form({url: '/categories'}, Category.new) do |f|
+          f.has_many :posts do |p|
+            p.input :title, label: 'Use "<br>" & more'
+          end
+        end
+      end
+
+      it "should escape them once in the form for new records" do
+        link = body.find('a.has_many_add')
+        expect(Capybara.string(link[:'data-html'])).to have_selector("label", text: 'Use "<br>" & more')
       end
     end
 
@@ -568,7 +789,7 @@ RSpec.describe ActiveAdmin::FormBuilder do
         expect(body).to have_selector("label", text: "Title 1")
       end
 
-      it "should add a custom header" do
+      it "should use the model name as the header" do
         expect(body).to have_selector("h3", text: "Post")
       end
     end
@@ -636,7 +857,7 @@ RSpec.describe ActiveAdmin::FormBuilder do
           expect(body).to have_selector("input[name='category[posts_attributes][#{child_num}][_destroy]']")
         end
 
-        it "should have a check box with 'Remove' as its label" do
+        it "should have a check box with 'Delete' as its label" do
           expect(body).to have_selector("label[for=category_posts_attributes_#{child_num}__destroy]", text: "Delete")
         end
 
@@ -654,8 +875,8 @@ RSpec.describe ActiveAdmin::FormBuilder do
           expect(body).not_to have_selector("input[name='category[posts_attributes][#{child_num}][_destroy]']", visible: :all)
         end
 
-        it "should not have a check box with 'Remove' as its label" do
-          expect(body).not_to have_selector("label[for=category_posts_attributes_#{child_num}__destroy]", text: "Remove")
+        it "should not have a check box with 'Delete' as its label" do
+          expect(body).not_to have_selector("label[for=category_posts_attributes_#{child_num}__destroy]", text: "Delete")
         end
       end
 
@@ -787,7 +1008,8 @@ RSpec.describe ActiveAdmin::FormBuilder do
     end
 
     describe "sortable" do
-      # TODO: it doesn't make any sense to use your foreign key as something that's sortable (and therefore editable)
+      let(:titles) { body.all("input[name$='[title]']").map(&:value) }
+
       context "with a new post" do
         let :body do
           build_form({url: '/categories'}, Category.new) do |f|
@@ -799,26 +1021,49 @@ RSpec.describe ActiveAdmin::FormBuilder do
         end
 
         it "shows the nested fields for unsaved records" do
-          expect(body).to have_selector("fieldset.inputs.has_many_fields")
+          expect(body).to have_selector("fieldset.inputs.has_many_fields", count: 1)
         end
 
+        it "adds a hidden input for the sortable attribute" do
+          expect(body).to have_selector("input[type=hidden][name='category[posts_attributes][0][position]']", count: 1, visible: :all)
+        end
+
+        it "adds a handle to move the record" do
+          expect(body).to have_selector("fieldset.has_many_fields li.handle", text: "Move", count: 1)
+        end
       end
 
-      context "with post returning nil for the sortable attribute" do
+      context "with posts out of order" do
         let :body do
           build_form({url: '/categories'}, Category.new) do |f|
-            f.object.posts.build position: 3
-            f.object.posts.build
+            f.object.posts.build title: "Third", position: 3
+            f.object.posts.build title: "First", position: 1
+            f.object.posts.build title: "Second", position: 2
             f.has_many :posts, sortable: :position do |p|
               p.input :title
             end
           end
         end
 
-        it "shows the nested fields for unsaved records" do
-          expect(body).to have_selector("fieldset.inputs.has_many_fields")
+        it "sorts the nested fields by the sortable attribute" do
+          expect(titles).to eq %w(First Second Third)
+        end
+      end
+
+      context "with post returning nil for the sortable attribute" do
+        let :body do
+          build_form({url: '/categories'}, Category.new) do |f|
+            f.object.posts.build title: "Unpositioned"
+            f.object.posts.build title: "Positioned", position: 3
+            f.has_many :posts, sortable: :position do |p|
+              p.input :title
+            end
+          end
         end
 
+        it "shows the nested fields for the record without a value last" do
+          expect(titles).to eq %w(Positioned Unpositioned)
+        end
       end
 
       context "with existing and new posts" do
@@ -826,11 +1071,11 @@ RSpec.describe ActiveAdmin::FormBuilder do
           Category.create name: 'Name'
         end
         let! :post do
-          category.posts.create
+          category.posts.create title: "Saved"
         end
         let :body do
           build_form({url: '/categories'}, category) do |f|
-            f.object.posts.build
+            f.object.posts.build title: "Unsaved"
             f.has_many :posts, sortable: :position do |p|
               p.input :title
             end
@@ -838,7 +1083,22 @@ RSpec.describe ActiveAdmin::FormBuilder do
         end
 
         it "shows the nested fields for saved and unsaved records" do
-          expect(body).to have_selector("fieldset.inputs.has_many_fields")
+          expect(titles).to eq %w(Saved Unsaved)
+        end
+      end
+
+      context "without sortable set" do
+        let :body do
+          build_form({url: '/categories'}, Category.new) do |f|
+            f.has_many :posts do |p|
+              p.input :title
+            end
+          end
+        end
+
+        it "does not set the data attributes" do
+          expect(body).to have_selector("div.has_many_container")
+          expect(body).to have_no_selector("[data-sortable], [data-sortable-start]")
         end
       end
 
@@ -925,6 +1185,35 @@ RSpec.describe ActiveAdmin::FormBuilder do
           expect(body).not_to have_selector(".has_many_container div.has_many_container > li")
         end
       end
+    end
+
+    it "should not wrap has_many in an li after an inputs block failed" do
+      body = build_form({url: '/categories'}, Category.new) do |f|
+        begin
+          f.inputs { raise ArgumentError }
+        rescue ArgumentError
+        end
+        f.has_many(:posts) { |p| p.input :title }
+      end
+
+      expect(body).to have_selector("form > div.has_many_container", count: 1)
+      expect(body).not_to have_selector("li.has_many_container")
+    end
+
+    it "should not wrap has_many in an li after another one failed" do
+      post = Post.new { |p| p.taggings.build }
+      body = build_form({url: '/categories'}, Category.new) do |f|
+        f.semantic_fields_for :posts, post do |p|
+          begin
+            p.has_many(:taggings) { |_| raise ArgumentError }
+          rescue ArgumentError
+          end
+          p.has_many(:taggings) { |t| t.input :position }
+        end
+      end
+
+      expect(body).to have_selector("div.has_many_container.taggings", count: 1)
+      expect(body).not_to have_selector("li.has_many_container.taggings")
     end
 
     it "should render the block if it returns nil" do
