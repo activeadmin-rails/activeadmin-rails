@@ -22,7 +22,7 @@ Gem::Specification.new do |s|
     "source_code_uri" => "https://github.com/varyonic/activeadmin-rails",
   }
 
-  s.required_ruby_version = '>= 3.2'
+  s.required_ruby_version = '>= 3.3'
 
   s.add_dependency 'activeadmin-dsl', ActiveAdmin::VERSION
   s.add_dependency 'arbo'
@@ -31,7 +31,7 @@ Gem::Specification.new do |s|
   s.add_dependency 'formtastic_i18n'
   s.add_dependency 'inherited_resources', '>= 1.13.1'
   s.add_dependency 'kaminari', '>= 1.2.1'
-  s.add_dependency 'railties', '>= 7.2'
+  s.add_dependency 'railties', '>= 8.0'
   s.add_dependency 'ransack', '>= 4.0'
   s.add_dependency 'dartsass-rails'
 end

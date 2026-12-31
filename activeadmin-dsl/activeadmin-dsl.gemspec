@@ -20,7 +20,7 @@ Gem::Specification.new do |s|
     "source_code_uri" => "https://github.com/varyonic/activeadmin-rails/tree/main/activeadmin-dsl",
   }
 
-  s.required_ruby_version = '>= 3.2'
+  s.required_ruby_version = '>= 3.3'
 
   # Loaded by activeadmin-rails, which depends on this gem. No reverse
   # dependency is declared, to avoid a circular dependency.

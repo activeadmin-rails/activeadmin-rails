@@ -12,7 +12,7 @@ gem 'devise'
 gem 'rack', '>= 2.2'
 gem 'bootsnap'
 gem 'draper'
-gem 'propshaft'
+gem 'dartsass-sprockets'
 gem 'sqlite3', '>= 2.x'
 gem 'activerecord-jdbcsqlite3-adapter', '>= 70.0.x', platform: :jruby
 

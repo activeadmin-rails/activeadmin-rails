@@ -6,23 +6,20 @@ on: [push]
 
 jobs:
   test:
-    name: test (${{ matrix.ruby.name }}, ${{ matrix.deps }})
-    runs-on: ${{ matrix.os }}
+    name: test (${{ matrix.ruby }}, ${{ matrix.deps }})
+    runs-on: ubuntu-26.04
 
     timeout-minutes: 15
 
     strategy:
       matrix:
         include:
-          - ruby: { name: 3.4, value: 3.4.8 }
+          - ruby: "4.0"
             deps: rails_81
-            os: ubuntu-24.04
-          - ruby: { name: 3.3, value: 3.3.6 }
+          - ruby: "3.4"
+            deps: rails_81
+          - ruby: "3.3"
             deps: rails_80
-            os: ubuntu-24.04
-          - ruby: { name: 3.2, value: 3.2.2 }
-            deps: rails_72
-            os: ubuntu-22.04
       fail-fast: false
 
     env:
@@ -38,7 +35,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ${{ matrix.ruby.value }}
+          ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
       - name: Run tests
